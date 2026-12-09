@@ -100,7 +100,7 @@ try {
 
           <template v-if="cur.id === 'aujourdhui'">
             <p class="pvline"><b v-count="doneSet.size"></b> / {{ daily.tasks.length }} fait aujourd'hui · série <b v-count="serie"></b> j</p>
-            <TaskList />
+            <TaskList compact />
           </template>
 
           <template v-else-if="cur.id === 'revisions'">

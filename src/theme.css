@@ -99,7 +99,7 @@ a.row:hover{background:var(--sand)}
 .task .ask{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .task .rm{margin-left:auto;background:none;border:0;cursor:pointer;font-size:14px;text-decoration:underline;opacity:.8;min-height:40px}
 .check{width:44px;height:44px;border-radius:50%;border:3px solid currentColor;background:none;cursor:pointer;display:grid;place-items:center;font-weight:700;flex:none}
-.task.done .check{background:var(--tang);border-color:var(--tang);color:var(--navy)}
+.task.done .check,.trow.done .check{background:var(--tang);border-color:var(--tang);color:var(--navy)}
 .streak{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:var(--cream);border-radius:999px;padding:6px 16px;font:400 20px/1.2 var(--f-display);text-transform:uppercase}
 .streak b{color:var(--tang);font-weight:400}
 .addform{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
@@ -181,8 +181,6 @@ main.menu{max-width:none;padding:0}
 .pvrow .g{font:400 26px/1 var(--f-display);color:var(--tang);min-width:40px}
 .pvrow small{margin-left:auto;font-weight:500;font-size:14px;opacity:.85}
 .tagnow{background:var(--tang);color:var(--navy);opacity:1!important;padding:3px 10px;border-radius:999px;font-weight:700!important}
-.preview .today{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
-.preview .task{min-height:140px}
 .go{margin-top:22px}
 .pv-enter-active{transition:opacity .22s,transform .3s var(--snap)}
 .pv-leave-active{transition:opacity .12s,transform .12s}
@@ -240,7 +238,6 @@ kbd{font:600 12px var(--f-mono);background:var(--navy);color:var(--cream);paddin
   .marquee-track{animation:none}
   .mi,.row,a.card,.pvrow{transition:none}
 }
-.preview .task:not(.done){color:var(--navy)}
 .logo{flex:none}
 .pvrow small{flex:none}
 @media(max-width:900px){.mi{width:calc(100% - 14px)}.preview{padding:22px 20px 24px}}
@@ -258,7 +255,7 @@ kbd{font:600 12px var(--f-mono);background:var(--navy);color:var(--cream);paddin
 .preview .pill.dark:hover{box-shadow:4px 4px 0 var(--tang)}
 .check{transition:transform .2s var(--snap),background .15s}
 .check:hover:not(:disabled){transform:scale(1.12) rotate(-8deg);background:rgba(242,138,46,.3)}
-.task.done .check:hover:not(:disabled){background:var(--cream);border-color:var(--cream)}
+.task.done .check:hover:not(:disabled),.trow.done .check:hover:not(:disabled){background:var(--cream);border-color:var(--cream)}
 .pill:disabled,.check:disabled{opacity:.55;cursor:wait}
 @media (prefers-reduced-motion:reduce){.pill,.pill .arr,.check{transition:none}}
 
@@ -270,3 +267,14 @@ kbd{font:600 12px var(--f-mono);background:var(--navy);color:var(--cream);paddin
 .secdots{margin-left:auto;align-self:center}
 .secdots~.streak,.secdots~.vinyl{margin-left:0}
 @media(max-width:900px){.menudots,.secdots{display:none}.secdots~.streak,.secdots~.vinyl{margin-left:auto}}
+
+/* tâches en lignes (aperçu du menu) */
+.trow{display:flex;align-items:center;gap:14px;padding:10px 4px;border-top:2px solid var(--line)}
+.trow .tl{font:400 24px/1.1 var(--f-display);text-transform:uppercase;padding-top:.1em}
+.trow .tagnow{margin-left:auto}
+.trow .pill{margin-left:auto}.trow .tagnow+.pill{margin-left:0}
+.trow.done .tl{opacity:.7}
+.check.sm{width:34px;height:34px;flex:none;font-size:16px}
+.pill.sm{min-height:34px;padding:0 14px;font-size:14px}
+.preview .pill.dark{background:var(--cream);color:var(--navy)}
+.preview .pill.dark:hover{background:var(--tang)}
