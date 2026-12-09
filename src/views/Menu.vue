@@ -91,7 +91,7 @@ try {
     </div>
 
     <aside class="preview" aria-live="polite">
-      <DotGrid class="menudots" :cols="9" :rows="3" :pulse="cursor" />
+      <DotGrid class="menudots" :cols="10" :rows="2" :pulse="cursor" />
       <Transition name="pv" mode="out-in">
         <div :key="cur.id">
           <p class="kick">{{ cur.num }} · Aperçu</p>

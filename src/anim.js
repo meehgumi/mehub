@@ -4,17 +4,30 @@ import { animate, cleanInlineStyles, scrambleText, splitText, spring, stagger, u
 export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const bounce = spring({ stiffness: 160, damping: 13 });
 
-// Texte qui se brouille puis se révèle. Usage : <h1 v-scramble="titre"></h1> (le texte vient de la valeur).
+// Glitch léger : une petite vague de 2-3 lettres brouillées traverse le texte, le reste reste lisible.
+const glitch = (text) => scrambleText({ text, chars: "A-Z", override: false, settleDuration: 60, revealRate: 40 });
+
+// Titre qui glitche à l'apparition. Usage : <h1 v-scramble="titre"></h1> (le texte vient de la valeur).
 function scramble(el, text) {
   el.setAttribute("aria-label", text);
-  if (calm()) return (el.textContent = text);
   el.textContent = text;
-  // Discret : lettres majuscules, sans curseur, court.
-  animate(el, { innerHTML: scrambleText({ text, chars: "A-Z" }), duration: Math.min(450, 150 + text.length * 18) });
+  if (!calm()) animate(el, { innerHTML: glitch(text) });
 }
 export const vScramble = {
   mounted: (el, b) => scramble(el, String(b.value ?? "")),
   updated: (el, b) => b.value !== b.oldValue && scramble(el, String(b.value ?? "")),
+};
+
+// Même vague au survol (barre du haut). Le texte à brouiller est dans [data-txt].
+export const vScrambleHover = {
+  mounted(el) {
+    el.addEventListener("mouseenter", () => {
+      const t = el.querySelector("[data-txt]") || el;
+      if (calm() || t._busy) return;
+      t._busy = true;
+      animate(t, { innerHTML: glitch(t.textContent), onComplete: () => (t._busy = false) });
+    });
+  },
 };
 
 // Chiffre qui défile jusqu'à sa valeur. Usage : <b v-count="serie"></b>
@@ -80,4 +93,4 @@ export function ripple(dots, cols, rows, from = "center") {
   });
 }
 
-export const directives = { scramble: vScramble, count: vCount, stagger: vStagger, split: vSplit, pop: vPop };
+export const directives = { scramble: vScramble, scrambleHover: vScrambleHover, count: vCount, stagger: vStagger, split: vSplit, pop: vPop };

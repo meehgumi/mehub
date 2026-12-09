@@ -263,7 +263,7 @@ kbd{font:600 12px var(--f-mono);background:var(--navy);color:var(--cream);paddin
 .dotgrid{display:grid;grid-template-columns:repeat(var(--cols),8px);gap:14px;pointer-events:auto}
 .dotgrid{color:var(--navy)}
 .dotgrid i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.28;cursor:pointer}
-.menudots{position:absolute;top:30px;right:28px;color:var(--cream)}
+.menudots{position:absolute;bottom:34px;right:28px;color:var(--cream)}
 .secdots{margin-left:auto;align-self:center}
 .secdots~.streak,.secdots~.vinyl{margin-left:0}
 @media(max-width:900px){.menudots,.secdots{display:none}.secdots~.streak,.secdots~.vinyl{margin-left:auto}}
