@@ -5,7 +5,7 @@ export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").
 const bounce = spring({ stiffness: 160, damping: 13 });
 
 // Glitch léger : une petite vague de 2-3 lettres brouillées traverse le texte, le reste reste lisible.
-const glitch = (text) => scrambleText({ text, chars: "A-Z", override: false, settleDuration: 60, revealRate: 40 });
+const glitch = (text) => scrambleText({ text, chars: "A-Z", override: false, settleDuration: 120, revealRate: 20 });
 
 // Titre qui glitche à l'apparition. Usage : <h1 v-scramble="titre"></h1> (le texte vient de la valeur).
 function scramble(el, text) {
