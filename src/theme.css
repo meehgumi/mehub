@@ -159,7 +159,7 @@ main.menu{max-width:none;padding:0}
 @keyframes slabIn{from{transform:skewX(-12deg) translateX(40%)}}
 .kick{font-weight:700;font-size:14px;text-transform:capitalize;margin:0 0 6px}
 .bigtitle{font:400 clamp(72px,10vw,150px)/.86 var(--f-display);text-transform:uppercase;margin:0 0 28px;transform:skewX(var(--slant));transform-origin:left bottom}
-.bigtitle{text-shadow:6px 6px 0 var(--tang)}
+.bigtitle{color:var(--tang);-webkit-text-stroke:3px var(--navy);paint-order:stroke fill;text-shadow:6px 6px 0 var(--navy)}
 .menu{display:flex;flex-direction:column;gap:12px}
 .mi{display:flex;align-items:center;gap:20px;text-decoration:none;background:var(--navy);color:var(--cream);padding:12px 26px;min-height:64px;width:min(100%,520px);transform:skewX(var(--slant));box-shadow:5px 5px 0 rgba(27,42,74,.2);transition:transform .25s var(--snap),background .15s,color .15s,box-shadow .25s var(--snap)}
 .mi>*{transform:skewX(10deg)}
