@@ -246,3 +246,20 @@ kbd{font:600 12px var(--f-mono);background:var(--navy);color:var(--cream);paddin
 .logo{flex:none}
 .pvrow small{flex:none}
 @media(max-width:900px){.mi{width:calc(100% - 14px)}.preview{padding:22px 20px 24px}}
+
+/* survol des boutons : décollage, ombre décalée, flèche qui file */
+.pill{transition:transform .2s var(--snap),box-shadow .2s var(--snap),background .15s,color .15s}
+.pill .arr{display:inline-block;transition:transform .25s var(--snap)}
+.pill:hover:not(:disabled),a.row:hover .pill{transform:translate(-3px,-3px) skewX(-8deg);box-shadow:4px 4px 0 var(--navy)}
+.pill:hover:not(:disabled) .arr,a.row:hover .pill .arr{transform:translateX(5px)}
+.pill:hover:not(:disabled) .arr.ne{transform:translate(4px,-4px)}
+.pill:active:not(:disabled){transform:translate(0,0) skewX(-8deg);box-shadow:0 0 0 var(--navy);transition-duration:.06s}
+.pill.dark:hover:not(:disabled),a.row:hover .pill.dark{background:var(--tang);color:var(--navy)}
+.pill.ghost:hover:not(:disabled){background:var(--navy);color:var(--cream)}
+.task.done .pill:hover,.preview .pill:hover:not(:disabled){box-shadow:4px 4px 0 var(--cream)}
+.preview .pill.dark:hover{box-shadow:4px 4px 0 var(--tang)}
+.check{transition:transform .2s var(--snap),background .15s}
+.check:hover:not(:disabled){transform:scale(1.12) rotate(-8deg);background:rgba(242,138,46,.3)}
+.task.done .check:hover:not(:disabled){background:var(--cream);border-color:var(--cream)}
+.pill:disabled,.check:disabled{opacity:.55;cursor:wait}
+@media (prefers-reduced-motion:reduce){.pill,.pill .arr,.check{transition:none}}

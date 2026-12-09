@@ -115,7 +115,7 @@ try {
             <p v-if="!PROJETS.length" class="pvline">Aucun projet pour l'instant. Donne à Claude un nom et des liens.</p>
           </template>
 
-          <a class="pill go" :href="'#' + cur.id">Ouvrir {{ cur.label }} →</a>
+          <a class="pill go" :href="'#' + cur.id">Ouvrir {{ cur.label }} <span class="arr">→</span></a>
         </div>
       </Transition>
     </aside>

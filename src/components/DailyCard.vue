@@ -18,7 +18,7 @@ const emit = defineEmits(["toggle", "play", "dismiss", "remove"]);
       <button class="pill ghost" type="button" @click="emit('dismiss')">Pas encore</button>
     </div>
     <div class="acts">
-      <a class="pill" :class="{ dark: !done }" :href="task.url" target="_blank" rel="noopener" @click="emit('play')">{{ done ? "Rouvrir" : "Jouer" }} ↗</a>
+      <a class="pill" :class="{ dark: !done }" :href="task.url" target="_blank" rel="noopener" @click="emit('play')">{{ done ? "Rouvrir" : "Jouer" }} <span class="arr ne">↗</span></a>
       <button v-if="editing" class="rm" type="button" :disabled="locked" @click="emit('remove')">Retirer</button>
     </div>
   </article>
