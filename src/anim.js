@@ -1,0 +1,93 @@
+// Animations du hub, façon animejs.com : texte brouillé, lettres à ressort, vagues en grille.
+import { animate, cleanInlineStyles, scrambleText, splitText, spring, stagger, utils } from "animejs";
+
+export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const bounce = spring({ stiffness: 160, damping: 13 });
+
+// Texte qui se brouille puis se révèle. Usage : <h1 v-scramble="titre"></h1> (le texte vient de la valeur).
+function scramble(el, text) {
+  el.setAttribute("aria-label", text);
+  if (calm()) return (el.textContent = text);
+  el.textContent = text;
+  animate(el, { innerHTML: scrambleText({ text, chars: "blocks", cursor: "█", perturbation: 0.4 }), duration: Math.min(900, 220 + text.length * 28) });
+}
+export const vScramble = {
+  mounted: (el, b) => scramble(el, String(b.value ?? "")),
+  updated: (el, b) => b.value !== b.oldValue && scramble(el, String(b.value ?? "")),
+};
+
+// Brouillage au survol (liens de navigation).
+export const vScrambleHover = {
+  mounted(el) {
+    el.addEventListener("mouseenter", () => {
+      const t = el.querySelector("[data-txt]") || el;
+      if (calm() || t._busy) return;
+      t._busy = true;
+      animate(t, { innerHTML: scrambleText({ text: t.textContent, chars: "A-Z", cursor: "_" }), duration: 380, onComplete: () => (t._busy = false) });
+    });
+  },
+};
+
+// Chiffre qui défile jusqu'à sa valeur. Usage : <b v-count="serie"></b>
+function count(el, to, from = 0) {
+  if (calm() || from === to) return (el.textContent = to);
+  const o = { n: from };
+  animate(o, { n: to, duration: 900, ease: "outExpo", modifier: utils.round(0), onUpdate: () => (el.textContent = o.n) });
+}
+export const vCount = {
+  mounted: (el, b) => count(el, Number(b.value) || 0),
+  updated: (el, b) => b.value !== b.oldValue && count(el, Number(b.value) || 0, Number(b.oldValue) || 0),
+};
+
+// Entrée en cascade des enfants ; v-stagger.grid part du centre de la grille.
+// On anime `translate` (pas `transform`) pour garder les biais CSS des cartes.
+export const vStagger = {
+  mounted(el, b) {
+    const kids = [...el.children];
+    if (calm() || !kids.length) return;
+    let delay = stagger(70, { start: 100 });
+    if (b.modifiers.grid) {
+      const cols = Math.max(1, getComputedStyle(el).gridTemplateColumns.split(" ").length);
+      delay = stagger(90, { start: 100, grid: [cols, Math.ceil(kids.length / cols)], from: "center" });
+    }
+    animate(kids, {
+      opacity: [0, 1],
+      translate: b.modifiers.grid ? ["0px 70px", "0px 0px"] : ["-60px 0px", "0px 0px"],
+      delay,
+      ease: bounce,
+      onComplete: (a) => cleanInlineStyles(a),
+    });
+  },
+};
+
+// Grand titre découpé en lettres qui tombent avec un ressort.
+export const vSplit = {
+  mounted(el) {
+    if (calm()) return;
+    const { chars } = splitText(el, { chars: { wrap: "clip" } });
+    animate(chars, { y: ["110%", "0%"], rotate: [12, 0], delay: stagger(45, { start: 150 }), ease: bounce });
+  },
+};
+
+// Petit rebond élastique au clic (cases à cocher).
+export const vPop = {
+  mounted(el) {
+    el.addEventListener("click", () => {
+      if (calm()) return;
+      animate(el, { scale: [0.7, 1], rotate: [-25, 0], ease: spring({ stiffness: 260, damping: 9 }), onComplete: (a) => cleanInlineStyles(a) });
+    });
+  },
+};
+
+// Vague à travers une grille de points depuis l'index `from`.
+export function ripple(dots, cols, rows, from = "center") {
+  if (calm()) return;
+  animate(dots, {
+    scale: [{ to: 2.2, duration: 200, ease: "outQuad" }, { to: 1, ease: bounce }],
+    opacity: [{ to: 1, duration: 200 }, { to: 0.28, duration: 700, delay: 150 }],
+    y: [{ to: -9, duration: 200, ease: "outQuad" }, { to: 0, ease: bounce }],
+    delay: stagger(42, { grid: [cols, rows], from }),
+  });
+}
+
+export const directives = { scramble: vScramble, scrambleHover: vScrambleHover, count: vCount, stagger: vStagger, split: vSplit, pop: vPop };

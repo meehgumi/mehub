@@ -8,7 +8,7 @@ const s = section("projets");
 <template>
   <section>
     <SecHead :num="s.num" :kicker="s.sub" title="Projets" />
-    <div class="grid stagger">
+    <div v-stagger.grid class="grid">
       <article v-for="(p, i) in PROJETS" :style="{ '--i': i }" :key="p.id" class="card" :class="p.theme">
         <div class="deco" style="right:-40px;bottom:-60px;width:180px;height:180px;background:var(--acc)"></div>
         <span class="tag">{{ p.tag }}</span>

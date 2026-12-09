@@ -7,7 +7,7 @@ const emit = defineEmits(["toggle", "play", "dismiss", "remove"]);
   <article class="task" :class="{ done }">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:start">
       <h3>{{ task.label }}</h3>
-      <button class="check" type="button" :disabled="locked" :aria-pressed="done" :aria-label="(done ? 'Marquer non fait : ' : 'Marquer fait : ') + task.label" @click="emit('toggle')">
+      <button v-pop class="check" type="button" :disabled="locked" :aria-pressed="done" :aria-label="(done ? 'Marquer non fait : ' : 'Marquer fait : ') + task.label" @click="emit('toggle')">
         {{ done ? "✓" : "" }}
       </button>
     </div>

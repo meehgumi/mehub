@@ -26,7 +26,7 @@ const cells = computed(() => {
 
 <template>
   <div>
-    <div class="cal" role="img" :aria-label="`Calendrier des ${WEEKS} dernières semaines`">
+    <div v-stagger.grid class="cal" role="img" :aria-label="`Calendrier des ${WEEKS} dernières semaines`">
       <span v-for="c in cells" :key="c.k" :class="c.cls" :title="c.title"></span>
     </div>
   </div>

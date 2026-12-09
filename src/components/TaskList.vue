@@ -14,7 +14,7 @@ const onToggle = (id) => {
 </script>
 
 <template>
-  <div class="today stagger">
+  <div v-stagger class="today">
     <DailyCard
       v-for="(t, i) in daily.tasks"
       :key="t.id"

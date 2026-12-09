@@ -6,6 +6,7 @@ import { daily } from "../daily/store.js";
 import { streak } from "../daily/logic.js";
 import Marquee from "../components/Marquee.vue";
 import TaskList from "../components/TaskList.vue";
+import DotGrid from "../components/DotGrid.vue";
 
 const read = (k) => {
   try {
@@ -69,11 +70,12 @@ try {
     <div class="slab" aria-hidden="true"></div>
     <div class="menuleft">
       <p class="kick">{{ dateTxt }}</p>
-      <h1 class="bigtitle">Le <span>Hub</span></h1>
-      <nav class="menu stagger" aria-label="Menu principal">
+      <h1 v-split class="bigtitle">Le <span class="hl">Hub</span></h1>
+      <nav v-stagger class="menu" aria-label="Menu principal">
         <a
           v-for="(s, i) in SECTIONS"
           :key="s.id"
+          v-scramble-hover
           class="mi"
           :class="{ on: i === cursor }"
           :style="{ '--i': i }"
@@ -83,20 +85,21 @@ try {
           @click="setCursor(i)"
         >
           <span class="num">{{ s.num }}</span>
-          <span class="lbl">{{ s.label }}</span>
+          <span class="lbl" data-txt>{{ s.label }}</span>
           <span class="sub">{{ s.sub }}</span>
         </a>
       </nav>
     </div>
 
     <aside class="preview" aria-live="polite">
+      <DotGrid class="menudots" :cols="9" :rows="3" :pulse="cursor" />
       <Transition name="pv" mode="out-in">
         <div :key="cur.id">
           <p class="kick">{{ cur.num }} · Aperçu</p>
-          <h2 class="pvtitle">{{ cur.label }}</h2>
+          <h2 v-scramble="cur.label" class="pvtitle"></h2>
 
           <template v-if="cur.id === 'aujourdhui'">
-            <p class="pvline"><b>{{ doneSet.size }}</b> / {{ daily.tasks.length }} fait aujourd'hui · série <b>{{ serie }}</b> j</p>
+            <p class="pvline"><b v-count="doneSet.size"></b> / {{ daily.tasks.length }} fait aujourd'hui · série <b v-count="serie"></b> j</p>
             <TaskList />
           </template>
 

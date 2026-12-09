@@ -8,7 +8,7 @@ const s = section("revisions");
 <template>
   <section>
     <SecHead :num="s.num" kicker="Toutes les matières" title="Révisions" />
-    <div class="grid stagger">
+    <div v-stagger.grid class="grid">
       <a v-for="(m, i) in MATIERES" :key="m.id" class="card" :class="m.theme" :style="{ '--i': i }" :href="'#' + m.id">
         <div class="deco" style="right:-30px;top:-30px;width:160px;height:160px;background:var(--acc);display:grid;place-items:center;font:700 84px/1 var(--f-body);color:var(--navy)">{{ m.glyph }}</div>
         <span class="tag">{{ m.tag }}</span>

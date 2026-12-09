@@ -28,7 +28,7 @@ const submit = () => {
 <template>
   <section>
     <SecHead :num="s.num" :kicker="dateTxt" title="Aujourd'hui">
-      <span class="streak" :title="`${serie} jour${serie > 1 ? 's' : ''} d'affilée avec tout fait`">Série <b>{{ serie }}</b> j</span>
+      <span class="streak" :title="`${serie} jour${serie > 1 ? 's' : ''} d'affilée avec tout fait`">Série <b v-count="serie"></b> j</span>
     </SecHead>
 
     <p v-if="daily.status === 'loading'" class="hint">Synchronisation…</p>

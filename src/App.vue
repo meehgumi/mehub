@@ -60,7 +60,7 @@ const hints = computed(() =>
     <div v-if="wipe" :key="wipe.key" class="wipe" aria-hidden="true">
       <div class="band b1"></div>
       <div class="band b2"></div>
-      <div class="txt">{{ wipe.label }}</div>
+      <div v-scramble="wipe.label" class="txt"></div>
     </div>
   </div>
 </template>
