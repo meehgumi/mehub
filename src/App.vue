@@ -39,11 +39,7 @@ function onKey(e) {
 onMounted(() => window.addEventListener("keydown", onKey));
 onUnmounted(() => window.removeEventListener("keydown", onKey));
 
-const hints = computed(() =>
-  shown.value === "accueil"
-    ? [{ k: "↑↓", l: "Choisir" }, { k: "↵", l: "Ouvrir" }]
-    : [{ k: "Échap", l: "Menu" }],
-);
+const hints = [{ k: "Échap", l: "Menu" }];
 </script>
 
 <template>
@@ -54,7 +50,7 @@ const hints = computed(() =>
         <component :is="VIEWS[r.view]" :matiere="r.matiere" :td="r.td" />
       </div>
     </main>
-    <div v-if="r.view !== 'td'" class="hints" aria-hidden="true">
+    <div v-if="r.view !== 'td' && r.view !== 'accueil'" class="hints" aria-hidden="true">
       <span v-for="h in hints" :key="h.k"><kbd>{{ h.k }}</kbd>{{ h.l }}</span>
     </div>
     <div v-if="wipe" :key="wipe.key" class="wipe" aria-hidden="true">

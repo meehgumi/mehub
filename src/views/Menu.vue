@@ -144,6 +144,10 @@ try {
       </Transition>
     </aside>
 
+    <!-- Raccourcis posés dans la page, au-dessus du bandeau (en position fixe, ils le chevauchaient). -->
+    <div class="hints onmenu" aria-hidden="true">
+      <span><kbd>↑↓</kbd>Choisir</span><span><kbd>↵</kbd>Ouvrir</span>
+    </div>
     <Marquee class="menumarquee" :words="words" />
   </section>
 </template>
