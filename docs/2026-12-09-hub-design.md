@@ -36,3 +36,12 @@ Un site perso unique, ouvert depuis n'importe quel appareil, qui regroupe révis
 ## Laissé au constructeur
 - Détails des formes décoratives (soleil, vinyle, vagues).
 - Libellés exacts.
+
+## Refonte « menu de jeu » (2026-12-09, demandée après la v1 jugée trop basique)
+Référence : un portfolio perso au style menu de jeu vidéo (fourni par l'utilisateur). On garde l'énergie, pas l'identité du jeu (pas de jaune/noir TV, pas de termes ou libellés du jeu).
+- **Accueil = menu** : liste géante penchée (Aujourd'hui, Révisions, une entrée par matière, Projets), curseur mandarine qui glisse, aperçu vivant à droite (tâches du jour cochables, TD, projets). Clavier : ↑ ↓, Entrée, 1-9 ; Échap ramène au menu.
+- **Transition** : bande penchée plein écran (marine puis mandarine) avec le nom de la section ; la vue change au milieu (300 ms) ; 640 ms au total. Coupée sous `prefers-reduced-motion`.
+- **Sections** : en-tête avec gros numéro en contour, titre penché avec ombre mandarine ; contenus qui entrent en cascade ; cartes avec ombre décalée.
+- **Aujourd'hui** devient une section (`#aujourdhui`) ; le menu (`#accueil`) en montre l'aperçu.
+- **Couleurs** : on garde le crème (choix de l'utilisateur), marine et mandarine ; trame de points légère en fond ; bandeau défilant marine.
+- Barre du haut conservée (demande précédente).

@@ -2,7 +2,7 @@ import { ref } from "vue";
 import { MATIERES } from "./data.js";
 
 // La plateforme ne transmet que des #nom simples : pas de vue-router (#/chemin).
-const BASE = ["accueil", "revisions", "projets"];
+const BASE = ["accueil", "aujourdhui", "revisions", "projets"];
 const KNOWN = new Set([...BASE, ...MATIERES.flatMap((m) => [m.id, ...m.tds.map((t) => `${m.id}-${t.id}`)])]);
 
 export function parseHash(hash) {
@@ -25,6 +25,5 @@ export const route = ref(typeof location === "undefined" ? "accueil" : parseHash
 if (typeof window !== "undefined") {
   window.addEventListener("hashchange", () => {
     route.value = parseHash(location.hash);
-    window.scrollTo(0, 0);
   });
 }

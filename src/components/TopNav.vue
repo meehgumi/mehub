@@ -1,17 +1,14 @@
 <script setup>
-import { MATIERES } from "../data.js";
+import { SECTIONS } from "../sections.js";
 const props = defineProps({ current: String });
-const on = (name) => props.current === name || props.current.startsWith(name + "-");
+const on = (id) => props.current === id || props.current.startsWith(id + "-");
 </script>
 
 <template>
   <nav class="side" aria-label="Navigation du hub">
-    <a class="logo" href="#accueil"><i></i>Le Hub</a>
-    <a class="nav" href="#accueil" :aria-current="on('accueil') ? 'page' : null">Aujourd'hui</a>
-    <a class="nav" href="#revisions" :aria-current="on('revisions') ? 'page' : null">Révisions</a>
-    <a v-for="m in MATIERES" :key="m.id" class="nav" :class="m.theme" :href="'#' + m.id" :aria-current="on(m.id) ? 'page' : null">
-      <span class="dot"></span>{{ m.titre }}
+    <a class="logo" href="#accueil" :aria-current="current === 'accueil' ? 'page' : null"><i></i>Le Hub</a>
+    <a v-for="s in SECTIONS" :key="s.id" class="nav" :class="s.matiere?.theme" :href="'#' + s.id" :aria-current="on(s.id) ? 'page' : null">
+      <span v-if="s.matiere" class="dot"></span>{{ s.label }}
     </a>
-    <a class="nav" href="#projets" :aria-current="on('projets') ? 'page' : null">Projets</a>
   </nav>
 </template>

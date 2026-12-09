@@ -1,0 +1,125 @@
+<script setup>
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import { SECTIONS } from "../sections.js";
+import { PROJETS, MATIERES } from "../data.js";
+import { daily } from "../daily/store.js";
+import { streak } from "../daily/logic.js";
+import Marquee from "../components/Marquee.vue";
+import TaskList from "../components/TaskList.vue";
+
+const read = (k) => {
+  try {
+    return JSON.parse(sessionStorage.getItem(k) || "null");
+  } catch {
+    return null;
+  }
+};
+const start = read("hub:cursor");
+const cursor = ref(Number.isInteger(start) && start < SECTIONS.length ? start : 0);
+const setCursor = (i) => {
+  cursor.value = i;
+  try {
+    sessionStorage.setItem("hub:cursor", String(i));
+  } catch {
+    /* curseur non mémorisé */
+  }
+};
+const cur = computed(() => SECTIONS[cursor.value]);
+const open = (i) => {
+  setCursor(i);
+  location.hash = SECTIONS[i].id;
+};
+
+function onKey(e) {
+  const tag = e.target?.tagName || "";
+  if (["INPUT", "TEXTAREA"].includes(tag)) return;
+  const n = SECTIONS.length;
+  if (e.key === "ArrowDown") (e.preventDefault(), setCursor((cursor.value + 1) % n));
+  else if (e.key === "ArrowUp") (e.preventDefault(), setCursor((cursor.value - 1 + n) % n));
+  else if (e.key === "Enter" && !["A", "BUTTON"].includes(tag)) (e.preventDefault(), open(cursor.value));
+  else if (/^[1-9]$/.test(e.key) && Number(e.key) <= n) open(Number(e.key) - 1);
+}
+onMounted(() => window.addEventListener("keydown", onKey));
+onUnmounted(() => window.removeEventListener("keydown", onKey));
+
+const now = computed(() => {
+  const [y, m, d] = daily.today.split("-").map(Number);
+  return new Date(y, m - 1, d, 12);
+});
+const dateTxt = computed(() => now.value.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }));
+const doneSet = computed(() => new Set(daily.days[daily.today]?.done ?? []));
+const serie = computed(() => streak(daily.days, daily.tasks.map((t) => t.id), now.value));
+const words = computed(() => [
+  dateTxt.value,
+  `Série ${serie.value} j`,
+  ...daily.tasks.map((t) => `${t.label} ${doneSet.value.has(t.id) ? "fait" : "à faire"}`),
+  "Échap ramène au menu",
+]);
+
+let last = null;
+try {
+  last = JSON.parse(localStorage.getItem("hub:last") || "null");
+} catch {
+  last = null;
+}
+</script>
+
+<template>
+  <section class="menuscreen">
+    <div class="slab" aria-hidden="true"></div>
+    <div class="menuleft">
+      <p class="kick">{{ dateTxt }}</p>
+      <h1 class="bigtitle">Le <span>Hub</span></h1>
+      <nav class="menu stagger" aria-label="Menu principal">
+        <a
+          v-for="(s, i) in SECTIONS"
+          :key="s.id"
+          class="mi"
+          :class="{ on: i === cursor }"
+          :style="{ '--i': i }"
+          :href="'#' + s.id"
+          @mouseenter="setCursor(i)"
+          @focus="setCursor(i)"
+          @click="setCursor(i)"
+        >
+          <span class="num">{{ s.num }}</span>
+          <span class="lbl">{{ s.label }}</span>
+          <span class="sub">{{ s.sub }}</span>
+        </a>
+      </nav>
+    </div>
+
+    <aside class="preview" aria-live="polite">
+      <Transition name="pv" mode="out-in">
+        <div :key="cur.id">
+          <p class="kick">{{ cur.num }} · Aperçu</p>
+          <h2 class="pvtitle">{{ cur.label }}</h2>
+
+          <template v-if="cur.id === 'aujourdhui'">
+            <p class="pvline"><b>{{ doneSet.size }}</b> / {{ daily.tasks.length }} fait aujourd'hui · série <b>{{ serie }}</b> j</p>
+            <TaskList />
+          </template>
+
+          <template v-else-if="cur.id === 'revisions'">
+            <a v-for="m in MATIERES" :key="m.id" class="pvrow" :href="'#' + m.id"><span class="g">{{ m.glyph }}</span>{{ m.titre }}<small>{{ m.tds.length }} TD</small></a>
+          </template>
+
+          <template v-else-if="cur.matiere">
+            <a v-for="t in cur.matiere.tds" :key="t.id" class="pvrow" :href="`#${cur.matiere.id}-${t.id}`">
+              <span class="g">{{ t.num }}</span>{{ t.titre }}<small v-if="last === `${cur.matiere.id}-${t.id}`" class="tagnow">Reprendre</small>
+            </a>
+          </template>
+
+          <template v-else-if="cur.id === 'projets'">
+            <a v-for="p in PROJETS" :key="p.id" class="pvrow" href="#projets">{{ p.titre }}</a>
+            <p v-if="!PROJETS.length" class="pvline">Aucun projet pour l'instant. Donne à Claude un nom et des liens.</p>
+          </template>
+
+          <a class="pill go" :href="'#' + cur.id">Ouvrir {{ cur.label }} →</a>
+        </div>
+      </Transition>
+    </aside>
+
+    <Marquee class="menumarquee" :words="words" />
+  </section>
+</template>
