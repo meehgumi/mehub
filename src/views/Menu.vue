@@ -84,7 +84,7 @@ try {
           @click="setCursor(i)"
         >
           <span class="num">{{ s.num }}</span>
-          <span class="lbl" data-txt>{{ s.label }}</span>
+          <span class="lbl">{{ s.label }}</span>
           <span class="sub">{{ s.sub }}</span>
         </a>
       </nav>

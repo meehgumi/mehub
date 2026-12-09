@@ -17,18 +17,6 @@ export const vScramble = {
   updated: (el, b) => b.value !== b.oldValue && scramble(el, String(b.value ?? "")),
 };
 
-// Brouillage au survol (liens de navigation).
-export const vScrambleHover = {
-  mounted(el) {
-    el.addEventListener("mouseenter", () => {
-      const t = el.querySelector("[data-txt]") || el;
-      if (calm() || t._busy) return;
-      t._busy = true;
-      animate(t, { innerHTML: scrambleText({ text: t.textContent, chars: "A-Z" }), duration: 260, onComplete: () => (t._busy = false) });
-    });
-  },
-};
-
 // Chiffre qui défile jusqu'à sa valeur. Usage : <b v-count="serie"></b>
 function count(el, to, from = 0) {
   if (calm() || from === to) return (el.textContent = to);
@@ -92,4 +80,4 @@ export function ripple(dots, cols, rows, from = "center") {
   });
 }
 
-export const directives = { scramble: vScramble, scrambleHover: vScrambleHover, count: vCount, stagger: vStagger, split: vSplit, pop: vPop };
+export const directives = { scramble: vScramble, count: vCount, stagger: vStagger, split: vSplit, pop: vPop };
