@@ -5,6 +5,7 @@ import { dayKey, isHttps } from "./logic.js";
 export const DEFAULT_TASKS = [
   { id: "wordle-en", label: "Wordle (EN)", url: "https://www.nytimes.com/games/wordle/index.html" },
   { id: "wordle-fr", label: "Wordle (FR)", url: "https://wordle.louan.me/" },
+  { id: "krillion", label: "Krillion", url: "https://krillion.io/" },
 ];
 
 const LS = { tasks: "hub:tasks", days: "hub:days" };

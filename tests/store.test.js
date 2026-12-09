@@ -18,19 +18,19 @@ describe("store local", () => {
   });
   it("toggle enregistre les tâches du jour dans of", () => {
     toggle("wordle-fr");
-    expect(daily.days["2026-12-09"]).toEqual({ done: ["wordle-fr"], of: ["wordle-en", "wordle-fr"] });
+    expect(daily.days["2026-12-09"]).toEqual({ done: ["wordle-fr"], of: ["wordle-en", "wordle-fr", "krillion"] });
     toggle("wordle-fr");
     expect(daily.days["2026-12-09"].done).toEqual([]);
   });
   it("addTask refuse un lien non https", () => {
     expect(addTask("X", "javascript:alert(1)")).toMatch(/https/);
     expect(addTask("", "https://a.fr")).toMatch(/nom/);
-    expect(daily.tasks).toHaveLength(2);
+    expect(daily.tasks).toHaveLength(3);
   });
   it("addTask puis removeTask", () => {
     expect(addTask("Sutom", "https://sutom.nocle.fr")).toBe("");
+    expect(daily.tasks).toHaveLength(4);
+    removeTask(daily.tasks[3].id);
     expect(daily.tasks).toHaveLength(3);
-    removeTask(daily.tasks[2].id);
-    expect(daily.tasks).toHaveLength(2);
   });
 });
