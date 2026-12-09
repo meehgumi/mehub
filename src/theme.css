@@ -201,7 +201,7 @@ main:not(.menu):not(.full){padding-top:40px}
 .sechead{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;border-bottom:3px solid var(--navy);padding-bottom:14px;margin-bottom:30px;position:relative}
 .sechead .num{font:400 clamp(80px,11vw,140px)/.78 var(--f-display);color:transparent;-webkit-text-stroke:3px var(--navy)}
 .sechead .kick{text-transform:capitalize;color:var(--tang-ink)}
-.sechead h1{font:400 clamp(50px,7.5vw,92px)/1.02 var(--f-display);text-transform:uppercase;margin:0;transform:skewX(var(--slant));transform-origin:left bottom;text-shadow:5px 5px 0 var(--tang);animation:titleIn .55s var(--snap) backwards .06s}
+.sechead h1{font:400 clamp(50px,7.5vw,92px)/1.02 var(--f-display);padding-top:.2em;text-transform:uppercase;margin:0;transform:skewX(var(--slant));transform-origin:left bottom;text-shadow:5px 5px 0 var(--tang);animation:titleIn .55s var(--snap) backwards .06s}
 @keyframes titleIn{from{opacity:0;transform:skewX(var(--slant)) translateX(-40px)}}
 .sechead>.streak,.sechead>.vinyl{margin-left:auto}
 .vinyl.small{position:relative;right:auto;top:auto;transform:none;width:120px;height:120px;box-shadow:inset 0 0 0 14px var(--navy),inset 0 0 0 15px var(--line),inset 0 0 0 28px var(--navy),inset 0 0 0 29px var(--line);animation:spin 14s linear infinite}
