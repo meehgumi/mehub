@@ -27,6 +27,7 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--sand);padding:2p
 .side .nav{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px;padding:0 14px;border-radius:999px;font-weight:500;white-space:nowrap;transition:background .15s}
 .side .nav:hover{background:var(--navy2)}
 .side .nav[aria-current=page]{background:var(--tang);color:var(--navy);font-weight:700}
+.side .nav[aria-current=page] .dot{background:var(--navy)}
 .side .sub{padding-left:26px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--acc,var(--tang))}
 main{padding:36px clamp(18px,4vw,48px) 64px;max-width:1160px;width:100%}

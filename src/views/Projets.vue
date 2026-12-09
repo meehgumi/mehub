@@ -1,4 +1,21 @@
 <script setup>
-defineProps({ matiere: Object, td: Object });
+import { PROJETS } from "../data.js";
 </script>
-<template><section><h1 class="display">Projets</h1></section></template>
+
+<template>
+  <section>
+    <div class="crumbs"><a href="#accueil">Accueil</a> / Projets</div>
+    <div class="pagehead"><h1 class="display">Projets</h1><small>{{ PROJETS.length }} projet{{ PROJETS.length > 1 ? "s" : "" }}</small></div>
+    <div class="grid">
+      <article v-for="p in PROJETS" :key="p.id" class="card" :class="p.theme">
+        <div class="deco" style="right:-40px;bottom:-60px;width:180px;height:180px;background:var(--acc)"></div>
+        <span class="tag">{{ p.tag }}</span>
+        <h3 class="serif" style="font-size:44px;line-height:1;margin:0">{{ p.titre }}</h3>
+        <div class="meta" style="flex-wrap:wrap;justify-content:start">
+          <a v-for="l in p.liens" :key="l.url" class="pill" :href="l.url" target="_blank" rel="noopener">{{ l.label }} ↗</a>
+        </div>
+      </article>
+      <div class="card empty"><div><b>+</b>Nouveau projet<p class="hint" style="font-weight:400;margin:6px 0 0">Dis à Claude son nom et ses liens.</p></div></div>
+    </div>
+  </section>
+</template>
