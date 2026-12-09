@@ -15,7 +15,7 @@ const onToggle = (id) => {
 
 <template>
   <!-- Version lignes pour l'aperçu du menu : même hauteur que les autres aperçus. -->
-  <div v-if="compact" v-stagger class="tlist">
+  <div v-if="compact" v-stagger.up class="tlist">
     <div v-for="t in daily.tasks" :key="t.id" class="trow" :class="{ done: doneSet.has(t.id) }">
       <button
         v-pop

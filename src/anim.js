@@ -37,7 +37,8 @@ function count(el, to, from = 0) {
   animate(o, { n: to, duration: 900, ease: "outExpo", modifier: utils.round(0), onUpdate: () => (el.textContent = o.n) });
 }
 export const vCount = {
-  mounted: (el, b) => count(el, Number(b.value) || 0),
+  // Pas de défilement à l'apparition (on voyait 2/3 avant 3/3) : seulement quand la valeur change.
+  mounted: (el, b) => (el.textContent = Number(b.value) || 0),
   updated: (el, b) => b.value !== b.oldValue && count(el, Number(b.value) || 0, Number(b.oldValue) || 0),
 };
 
@@ -54,7 +55,8 @@ export const vStagger = {
     }
     animate(kids, {
       opacity: [0, 1],
-      translate: b.modifiers.grid ? ["0px 70px", "0px 0px"] : ["-60px 0px", "0px 0px"],
+      // .up : petite montée, pour les listes dans un cadre (le glissement latéral en sortait).
+      translate: b.modifiers.grid ? ["0px 70px", "0px 0px"] : b.modifiers.up ? ["0px 14px", "0px 0px"] : ["-60px 0px", "0px 0px"],
       delay,
       ease: bounce,
       onComplete: (a) => cleanInlineStyles(a),
