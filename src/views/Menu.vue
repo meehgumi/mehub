@@ -7,6 +7,8 @@ import { streak } from "../daily/logic.js";
 import Marquee from "../components/Marquee.vue";
 import TaskList from "../components/TaskList.vue";
 import DotGrid from "../components/DotGrid.vue";
+import { animate, cleanInlineStyles, remove } from "animejs";
+import { calm } from "../anim.js";
 
 const read = (k) => {
   try {
@@ -26,6 +28,26 @@ const setCursor = (i) => {
   }
 };
 const cur = computed(() => SECTIONS[cursor.value]);
+
+// L'aperçu change de hauteur selon la section : on anime la hauteur au lieu d'un saut.
+const pv = ref(null);
+let h0 = 0;
+// Pendant la sortie de l'ancien contenu, la hauteur reste figée (sinon le cadre saute).
+function keepHeight() {
+  const box = pv.value;
+  if (!box || calm()) return;
+  remove(box); // coupe une animation de hauteur en cours (navigation rapide)
+  h0 = box.offsetHeight;
+  box.style.height = h0 + "px";
+}
+function growTo() {
+  const box = pv.value;
+  if (!box || !h0) return;
+  box.style.height = "";
+  const h1 = box.offsetHeight;
+  if (h0 === h1) return;
+  animate(box, { height: [h0, h1], duration: 420, ease: "outQuart", onComplete: (a) => cleanInlineStyles(a) });
+}
 const open = (i) => {
   setCursor(i);
   location.hash = SECTIONS[i].id;
@@ -90,9 +112,9 @@ try {
       </nav>
     </div>
 
-    <aside class="preview" aria-live="polite">
+    <aside ref="pv" class="preview" aria-live="polite">
       <DotGrid class="menudots" :cols="10" :rows="2" :pulse="cursor" />
-      <Transition name="pv" mode="out-in">
+      <Transition name="pv" mode="out-in" @before-leave="keepHeight" @enter="growTo">
         <div :key="cur.id">
           <p class="kick">{{ cur.num }} · Aperçu</p>
           <h2 class="pvtitle">{{ cur.label }}</h2>
