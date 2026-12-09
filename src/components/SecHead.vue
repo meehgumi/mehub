@@ -5,9 +5,9 @@ defineProps({ num: String, kicker: String, title: String });
 
 <template>
   <header class="sechead">
-    <span v-scramble="num" class="num" aria-hidden="true"></span>
+    <span class="num" aria-hidden="true">{{ num }}</span>
     <div>
-      <div v-scramble="kicker" class="kick"></div>
+      <div class="kick">{{ kicker }}</div>
       <h1 v-scramble="title"></h1>
     </div>
     <DotGrid class="secdots" :cols="10" :rows="3" />

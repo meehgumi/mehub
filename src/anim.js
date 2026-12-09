@@ -9,7 +9,8 @@ function scramble(el, text) {
   el.setAttribute("aria-label", text);
   if (calm()) return (el.textContent = text);
   el.textContent = text;
-  animate(el, { innerHTML: scrambleText({ text, chars: "blocks", cursor: "█", perturbation: 0.4 }), duration: Math.min(900, 220 + text.length * 28) });
+  // Discret : lettres majuscules, sans curseur, court.
+  animate(el, { innerHTML: scrambleText({ text, chars: "A-Z" }), duration: Math.min(450, 150 + text.length * 18) });
 }
 export const vScramble = {
   mounted: (el, b) => scramble(el, String(b.value ?? "")),
@@ -23,7 +24,7 @@ export const vScrambleHover = {
       const t = el.querySelector("[data-txt]") || el;
       if (calm() || t._busy) return;
       t._busy = true;
-      animate(t, { innerHTML: scrambleText({ text: t.textContent, chars: "A-Z", cursor: "_" }), duration: 380, onComplete: () => (t._busy = false) });
+      animate(t, { innerHTML: scrambleText({ text: t.textContent, chars: "A-Z" }), duration: 260, onComplete: () => (t._busy = false) });
     });
   },
 };
@@ -82,7 +83,7 @@ export const vPop = {
 
 // Vague à travers une grille de points depuis l'index `from`.
 export function ripple(dots, cols, rows, from = "center") {
-  if (calm()) return;
+  if (calm() || !dots.length) return;
   animate(dots, {
     scale: [{ to: 2.2, duration: 200, ease: "outQuad" }, { to: 1, ease: bounce }],
     opacity: [{ to: 1, duration: 200 }, { to: 0.28, duration: 700, delay: 150 }],

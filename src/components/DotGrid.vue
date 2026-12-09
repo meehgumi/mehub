@@ -5,7 +5,7 @@ import { ripple } from "../anim.js";
 
 const props = defineProps({ cols: { type: Number, default: 12 }, rows: { type: Number, default: 6 }, pulse: null });
 const box = ref(null);
-const dots = () => [...box.value.children];
+const dots = () => (box.value ? [...box.value.children] : []);
 const wave = (from) => ripple(dots(), props.cols, props.rows, from);
 
 onMounted(() => setTimeout(() => wave(0), 250));

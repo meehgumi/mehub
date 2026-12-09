@@ -75,7 +75,6 @@ try {
         <a
           v-for="(s, i) in SECTIONS"
           :key="s.id"
-          v-scramble-hover
           class="mi"
           :class="{ on: i === cursor }"
           :style="{ '--i': i }"
@@ -96,7 +95,7 @@ try {
       <Transition name="pv" mode="out-in">
         <div :key="cur.id">
           <p class="kick">{{ cur.num }} · Aperçu</p>
-          <h2 v-scramble="cur.label" class="pvtitle"></h2>
+          <h2 class="pvtitle">{{ cur.label }}</h2>
 
           <template v-if="cur.id === 'aujourdhui'">
             <p class="pvline"><b v-count="doneSet.size"></b> / {{ daily.tasks.length }} fait aujourd'hui · série <b v-count="serie"></b> j</p>
