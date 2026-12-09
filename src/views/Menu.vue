@@ -92,7 +92,7 @@ try {
     <div class="slab" aria-hidden="true"></div>
     <div class="menuleft">
       <p class="kick">{{ dateTxt }}</p>
-      <h1 v-split class="bigtitle">Me<span class="hl">Hub</span></h1>
+      <h1 v-split class="bigtitle">Mehub</h1>
       <nav v-stagger class="menu" aria-label="Menu principal">
         <a
           v-for="(s, i) in SECTIONS"
