@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from "vue";
 import { route, resolve } from "./router.js";
-import SideNav from "./components/SideNav.vue";
+import TopNav from "./components/TopNav.vue";
 import Accueil from "./views/Accueil.vue";
 import Revisions from "./views/Revisions.vue";
 import Projets from "./views/Projets.vue";
@@ -14,7 +14,7 @@ const r = computed(() => resolve(route.value));
 
 <template>
   <div class="app">
-    <SideNav :current="route" />
+    <TopNav :current="route" />
     <main>
       <Transition name="vue" mode="out-in">
         <component :is="VIEWS[r.view]" :key="route" :matiere="r.matiere" :td="r.td" />
