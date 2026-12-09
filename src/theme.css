@@ -3,7 +3,7 @@
    PICTURE: soleil rayé mandarine sur l'accueil, disque vinyle λ pour Haskell.
    COLOUR and TYPE: crème, sable, marine, accent mandarine (palette du reel de référence) ; Anton + DM Sans + DM Serif Display italique + JetBrains Mono.
    LAYOUT: barre latérale marine fixe, contenu à droite jusqu'à 1120px, barre du haut sous 900px. */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--navh:64px;
   --cream:#f4ecdc;--sand:#e9dcc0;--navy:#1b2a4a;--navy2:#24365c;--line:#3a4a6c;
   --tang:#f28a2e;--tang-ink:#a44f0a;--coral:#ef8a6b;--forest:#2f4b3c;--plum:#6e5a8c;--gold:#f2c14e;--ok:#2f8f5b;
   --f-display:Anton,Impact,"Arial Narrow",sans-serif;--f-body:"DM Sans",system-ui,sans-serif;
@@ -20,7 +20,7 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--sand);padding:2p
 
 /* structure */
 .app{min-height:100vh}
-.side{background:var(--navy);color:var(--cream);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:10px max(18px,calc((100% - 1160px)/2 + 48px));overflow-x:auto;scrollbar-width:none}
+.side{height:var(--navh);background:var(--navy);color:var(--cream);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:10px max(18px,calc((100% - 1160px)/2 + 48px));overflow-x:auto;scrollbar-width:none}
 .logo{display:flex;align-items:center;gap:10px;font:400 28px/1 var(--f-display);text-transform:uppercase;text-decoration:none;margin-right:auto;padding-right:18px;white-space:nowrap}
 .logo i{width:16px;height:16px;border-radius:50%;background:var(--tang)}
 .side .nav{display:flex;align-items:center;gap:8px;flex:none;text-decoration:none;min-height:44px;padding:0 16px;border-radius:999px;font-weight:500;white-space:nowrap;transition:background .15s}
@@ -119,13 +119,13 @@ a.row:hover{background:var(--sand)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
 
 /* TD en iframe */
-.tdframe{width:100%;height:calc(100vh - 160px);min-height:560px;border:3px solid var(--navy);border-radius:22px;background:#fff;display:block}
+.tdframe{position:fixed;left:0;right:0;bottom:0;top:var(--navh);width:100%;height:calc(100dvh - var(--navh));border:0;display:block;background:var(--cream)}
 
 @media(max-width:900px){
+  :root{--navh:60px}
   .side{padding:8px 12px;gap:2px}.logo{font-size:22px;padding-right:10px}.side .nav{padding:0 12px}
   main{padding-top:24px}
   .banner{padding:30px 24px;min-height:200px}
   .banner .deco{width:130px;height:130px;right:-30px;top:-30px;transform:none}
   .vinyl span{display:none}
-  .tdframe{height:calc(100vh - 130px)}
 }
