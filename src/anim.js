@@ -64,8 +64,9 @@ export const vStagger = {
 export const vSplit = {
   mounted(el) {
     if (calm()) return;
-    const { chars } = splitText(el, { chars: { wrap: "clip" } });
-    animate(chars, { y: ["110%", "0%"], rotate: [12, 0], delay: stagger(45, { start: 150 }), ease: bounce });
+    // Pas de `wrap: "clip"` : avec l'interligne serré du titre, il rognait le haut et le bas des lettres.
+    const { chars } = splitText(el, { chars: true });
+    animate(chars, { opacity: [0, 1], y: ["70%", "0%"], rotate: [12, 0], delay: stagger(45, { start: 150 }), ease: bounce });
   },
 };
 
