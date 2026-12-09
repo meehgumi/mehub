@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD Haskell L3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Thème : Le Hub (style affiche). Contenu et JS inchangés.
+   Ancien en-tête : VOICE: un manuel universitaire soigné, calme, précis, tutoiement.
+   IDEA: une planche scientifique : figures annotées, notes en marge, code comme spécimen.
+   PICTURE: le « rail » >>= interactif : une pile traverse depilerSafe, depilerSafe, tete.
+   COLOUR and TYPE: blanc, encre, bleu de Prusse (structure), carmin (échec, >>=) ; Literata + JetBrains Mono.
+   LAYOUT: sommaire en marge à gauche, colonne de lecture de 700px, figures pleine colonne. */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#f4ecdc;--ink:#1b2a4a;--mute:#4a5878;--rule:#d6c49f;--soft:#e9dcc0;--acc:#a44f0a;--hot:#b3261e;--accsoft:#f8dcc0;--hotsoft:#f6d8d2;--ok:#2f7d4f;--oksoft:#dcebd9;--sun:#f2c14e;--navy:#1b2a4a;--cream:#f4ecdc;--sand:#e9dcc0;--tang:#f28a2e;--forest:#2f4b3c;--coral:#ef8a6b;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Figtree,system-ui,sans-serif;overflow-x:clip}
+code,pre,textarea.code{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code{font-size:.84em;background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0}
+a{color:var(--acc)}
+h1,h2,h3{font-weight:800;text-wrap:balance;margin:0}
+p{margin:0 0 14px}
+.top{position:sticky;top:0;z-index:10;background:rgba(251,252,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .in{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;gap:28px;height:60px}
+.brand{font-weight:800;font-size:17px;white-space:nowrap;display:flex;align-items:center;gap:8px}.brand::before{content:"λ";display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--acc);color:#fff;font-weight:800}
+.brand span{color:var(--mute);font-weight:400}
+.tabs{display:flex;gap:4px;height:100%}
+.tabs a{display:flex;align-items:center;padding:0 12px;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;font-size:16px}
+.tabs a[aria-current=page]{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+.tabs{overflow-x:auto;align-items:stretch;flex:1 1 auto;scrollbar-width:none}
+.brand{flex:none}.prog{flex:none}.tabs>*{flex:none}
+@media(max-width:600px){.brand{font-size:0;gap:0}.brand::before{font-size:15px}.tdlab{font-size:11.5px}.tabs a{padding:0 8px;font-size:15px}.tdsep{margin:14px 4px}}
+.tdlab{display:flex;align-items:center;font-size:12.5px;font-weight:700;color:var(--mute);padding:0 6px 0 2px;white-space:nowrap;text-transform:none}
+.tdlab.arb{color:#14935a}
+.tdsep{width:1px;background:var(--rule);margin:14px 10px}
+.tabs a{white-space:nowrap}
+.tabs a.arb[aria-current=page]{color:#14935a;border-bottom-color:#14935a}
+.view.arbres{--acc:#14935a;--accsoft:#e3f6ec}
+.view.arbres .bandeau{background:linear-gradient(180deg,#e6f6ed 0%,#f3fbf6 60%,var(--bg) 100%)}
+.arbre-svg{width:100%;height:auto;display:block;margin:6px auto 10px}
+.arbre-svg line{stroke:#9aa6bf;stroke-width:1.5}
+.arbre-svg rect{fill:#fff;stroke:var(--acc);stroke-width:1.5}
+.arbre-svg g.f rect{fill:#fff4d6;stroke:var(--sun)}
+.arbre-svg text{font:600 13px "JetBrains Mono",monospace;text-anchor:middle;fill:var(--ink)}
+.fig-arbre{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:6px 18px 12px;margin:14px 0 18px}
+.fig-arbre>summary{font-weight:700}
+.pastille{display:inline-block;width:12px;height:12px;border-radius:6px;background:#fff4d6;border:1.5px solid var(--sun);vertical-align:-1px;margin-right:4px}
+.prog{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.prog b{color:var(--ink)}
+.view[hidden]{display:none}
+.page{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{padding:56px 0 28px;max-width:760px}
+.bandeau{background:linear-gradient(180deg,#e9f0ff 0%,#f4f8ff 60%,var(--bg) 100%)}
+.kicker{font-size:14px;color:var(--acc);font-weight:600;margin:0 0 10px}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;letter-spacing:-.01em}
+.lede{font-size:19px;color:var(--mute);margin:16px 0 0;max-width:640px}
+/* rail >>= */
+.rail{border:1px solid var(--rule);border-radius:16px;padding:24px;margin:8px 0 48px;background:#fff;box-shadow:0 10px 30px -18px rgba(29,91,216,.35)}
+.rail-h{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.rail-h .expr{font-size:15px;background:none;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:14px "JetBrains Mono",monospace;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.etapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;position:relative}
+.et{padding:16px;border-radius:12px;background:var(--accsoft);position:relative;overflow:hidden;transition:opacity .3s}
+.et:first-child{background:var(--soft)}
+.et.rouge{background:var(--hotsoft)}
+.et.fin.ok{background:var(--oksoft)}
+.et .f{font:600 13px "JetBrains Mono",monospace;color:var(--acc);margin-bottom:10px;min-height:20px}
+.et .f.bind{color:var(--hot)}
+.et .v{font:15px/1.45 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.et .why{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.4}
+.et.saute{opacity:.5;background:var(--soft)}
+.et.saute .v{text-decoration:line-through;text-decoration-color:var(--hot)}
+.et.fin .v{font-size:19px;font-weight:600}
+.et.fin.echec .v{color:var(--hot)}
+.et.fin.ok .v{color:var(--ok)}
+.et::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--acc);transform-origin:left;transform:scaleX(var(--p,1));transition:transform .35s ease}
+.et.saute::after,.et.rouge::after{background:var(--hot)}.et.fin.ok::after{background:var(--ok)}
+.rail-note{font-size:15px;color:var(--mute);margin:14px 0 0;border-top:1px solid var(--rule);padding-top:12px}
+@media(max-width:760px){.etapes{grid-template-columns:minmax(0,1fr)}}
+/* cours */
+.cours{display:grid;grid-template-columns:220px minmax(0,700px);gap:64px;padding-bottom:80px}
+.toc{position:sticky;top:84px;align-self:start;font-size:15px;max-height:calc(100vh - 100px);overflow:auto}
+.toc p{font-weight:700;margin:18px 0 6px;font-size:14px}
+.toc p:first-child{margin-top:0}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:3px 0 3px 12px;border-left:2px solid var(--rule);line-height:1.35}
+.toc a:hover,.toc a.on{color:var(--ink);border-left-color:var(--acc)}
+article h2.part{font-size:clamp(28px,3.6vw,38px);line-height:1.1;padding-top:8px;margin:0 0 8px}
+article .partnum{font-size:14px;color:var(--acc);font-weight:700;margin:56px 0 6px;border-top:3px solid var(--acc);padding-top:10px}
+article .partnum:first-child{margin-top:0}
+article h3{font-size:23px;line-height:1.2;margin:40px 0 12px}
+article h3 .n{color:var(--mute);font-weight:400;margin-right:8px}
+article ul,article ol{padding-left:22px;margin:0 0 14px}
+article li{margin:4px 0}
+.hs{background:#fff;border:1px solid var(--rule);border-left:4px solid var(--acc);padding:14px 18px;margin:12px 0 18px;font-size:14.5px;line-height:1.6;border-radius:10px}
+.hs.bad{border-left-color:var(--hot)}
+.cap{font-size:14px;color:var(--mute);margin:-10px 0 18px}
+.k{font-weight:700}.C{color:var(--acc)}.op{color:var(--hot);font-weight:600}.cm{color:var(--mute);font-style:italic}.s{color:#b4530a}
+.err{background:var(--hotsoft);border-left:4px solid var(--hot);padding:12px 16px;font-size:13.5px;margin:8px 0 18px;border-radius:10px;white-space:pre-wrap}
+.cle{background:#fff7e6;border-left:4px solid var(--sun);border-radius:10px;padding:14px 18px;margin:20px 0;font-size:18px}
+.cle b{color:var(--acc)}
+table{border-collapse:collapse;width:100%;margin:10px 0 20px;font-size:15px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--acc);border-bottom:2px solid var(--acc)}
+td code{background:none;padding:0}
+.boites{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:14px 0 22px}
+.nb{border:1.5px solid var(--acc);border-radius:4px;padding:8px 10px;display:flex;align-items:center;gap:10px;font:14px "JetBrains Mono",monospace;background:var(--bg)}
+.nb>span{color:var(--acc);font-weight:600}
+.nb>b{border:1px dashed var(--mute);padding:2px 8px;border-radius:3px;font-weight:600}
+.nb.v{border-style:dashed;color:var(--acc)}
+.nb.x{box-shadow:0 0 0 4px var(--accsoft)}
+.nb{border-radius:8px}
+.legende{font-size:15px;color:var(--mute);line-height:1.5}
+.legende code{color:var(--ink)}
+.quiz{border:1px solid var(--rule);border-radius:14px;padding:6px 20px 14px;margin:28px 0;background:#fff}
+.quiz h4{font-size:15px;margin:14px 0 6px}
+details{border-top:1px solid var(--rule)}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;padding:10px 0;min-height:44px;display:flex;gap:10px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font:600 16px "JetBrains Mono",monospace;color:var(--acc);width:14px;flex:none}
+details[open]>summary::before{content:"–"}
+details .c{padding:0 0 14px 24px}
+.suite{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--acc);margin-top:30px}
+/* exercices */
+.exos{max-width:820px;padding-bottom:80px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 0;font-size:15px}
+.chips span{color:var(--mute);font-size:14px;width:100%}
+.chips a{text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:999px;padding:6px 14px}
+.chips a i{font-style:normal;color:var(--mute);font-size:13px;margin-left:6px;font-family:"JetBrains Mono",monospace}
+.chips a.done i{color:var(--ok)}
+.chips a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#fff}.chips a[aria-current=page] i{color:#dbe6ff}
+section.exo[hidden]{display:none}
+.exo-h{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between}
+.suiv{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:34px;padding-top:20px;border-top:1px solid var(--rule)}
+.suiv a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--rule);background:#fff;text-decoration:none;font-weight:600}
+.suiv a.next{background:var(--acc);color:#fff;border-color:var(--acc);margin-left:auto}
+button.b.danger{color:var(--hot)}
+button.b.danger.armed{background:var(--hot);color:#fff;border-color:var(--hot)}
+.groupe{border-top:3px solid var(--acc);margin-top:56px;padding-top:12px}
+.bandeau .exos{padding-bottom:0}
+.groupe .kicker{margin:0}
+.groupe h2{font-size:34px;line-height:1.1}
+.groupe .sous{color:var(--mute);margin:6px 0 0}
+section.exo{padding-top:36px}
+.exo .num{font-size:14px;color:var(--mute);margin:0 0 4px}
+.exo h3{font-size:25px;line-height:1.2;margin:0 0 12px}
+.decl{font-size:14px;margin:10px 0 14px}
+.note{color:var(--mute);font-size:15.5px}
+.q{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:22px;margin-top:22px}
+.qh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}
+.qh b{font-size:18px}
+.qh .sig{font-size:15px;background:none;padding:0;color:var(--acc);font-weight:600}
+.qh .sous{color:var(--mute);font-size:15px}
+.qh .etat{margin-left:auto;font-size:13px;color:var(--ok);font-weight:600;font-family:"JetBrains Mono",monospace}
+.rappel{color:var(--mute);font-size:15.5px;margin:8px 0 0}
+.tests{margin:14px 0}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px;letter-spacing:.01em}
+.tests pre{background:var(--soft);padding:12px 16px;font-size:14px;line-height:1.55;border-radius:10px}
+.tests .p{color:var(--mute)}
+.ajout{font-weight:400}
+textarea{width:100%;font-size:16px;line-height:1.55;padding:12px 14px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);resize:vertical;min-height:110px;tab-size:2;font-family:Figtree,system-ui,sans-serif}
+textarea.code{font-size:15px}
+textarea:focus,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+button.b{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.b.sec{background:#fff;color:var(--acc);border-color:var(--rule)}
+button.b:disabled{opacity:.6;cursor:wait}
+.kbd{font-size:13px;color:var(--mute)}
+.q details .c pre{background:var(--soft);padding:12px 16px;font-size:14px;border-radius:4px;white-space:pre-wrap}
+.res{margin-top:14px}
+.res:empty{display:none}
+.verdict{font-weight:700;font-size:17px;margin:0 0 8px}
+.verdict.ok{color:var(--ok)}.verdict.ko{color:var(--hot)}
+.res>pre{background:var(--hotsoft);padding:12px 16px;font-size:13.5px;white-space:pre-wrap;border-radius:4px}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;font-size:14.5px;padding:7px 0;border-top:1px solid var(--rule)}
+.row .i{font-weight:700}.row.OK .i{color:var(--ok)}.row.KO .i,.row.ERR .i{color:var(--hot)}
+.row code{background:none;padding:0}
+.warn{color:var(--hot);font-size:14.5px;margin:6px 0}
+.manuel{border:1px dashed var(--rule);border-radius:4px;padding:14px 16px;margin-top:10px}
+.manuel ol{margin:0 0 10px;padding-left:20px}
+.manuel pre{max-height:220px;overflow:auto;background:var(--soft);padding:10px;font-size:13px}
+footer{color:var(--mute);font-size:14px;padding:24px 0 50px;border-top:1px solid var(--rule)}
+@media(max-width:960px){.cours{grid-template-columns:minmax(0,1fr);gap:0}.toc{position:static;max-height:none;display:flex;gap:6px 14px;overflow-x:auto;padding:12px 0 18px;margin-bottom:18px;border-bottom:1px solid var(--rule)}.toc p{display:none}.toc a{flex:none;border-left:0;padding:4px 0;white-space:nowrap}}
+@media(max-width:600px){.top .in{gap:14px}.brand span{display:none}.prog{display:none}.hero{padding-top:36px}.rail{padding:16px}}
+@media(prefers-reduced-motion:reduce){.et,.et::after{transition:none}}
+
+/* ===== Thème Le Hub : surcharges ===== */
+body{font-family:"DM Sans",system-ui,sans-serif}
+h1,h2,h3,article h2.part,.groupe h2,.exo h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.98}
+h1{font-size:clamp(40px,6vw,68px)}
+article h3{font-size:28px}.exo h3{font-size:30px}.groupe h2{font-size:40px}
+h1 code,h2 code,h3 code{text-transform:none}
+.brand{display:none}
+.top{background:var(--navy);border-bottom:0;backdrop-filter:none}
+.top .in{height:64px}
+.tabs{align-items:center;gap:6px}
+.tabs a{height:40px;border:0;border-radius:999px;color:var(--cream);padding:0 16px}
+.tabs a:hover{background:#24365c}
+.tabs a[aria-current=page],.tabs a.arb[aria-current=page]{background:var(--tang);color:var(--navy);border:0}
+.tdlab{color:var(--cream);opacity:.75}.tdlab.arb{color:var(--coral);opacity:1}
+.tdsep{background:#3a4a6c}
+.prog{color:var(--cream);opacity:.9}.prog b{color:var(--tang)}
+.bandeau{background:var(--tang);border-bottom:3px solid var(--navy)}
+.bandeau .kicker,.bandeau .lede{color:var(--navy)}
+.bandeau .kicker{font-weight:700}
+.view.arbres{--acc:#2f6b4c;--accsoft:#dcebd9}
+.view.arbres .bandeau{background:var(--forest);color:var(--cream)}
+.view.arbres .bandeau h1{color:var(--coral)}
+.view.arbres .bandeau .kicker,.view.arbres .bandeau .lede{color:var(--cream)}
+.rail,.quiz,.q,.fig-arbre{border:3px solid var(--navy);border-radius:22px;background:#fffaf0;box-shadow:none}
+.hs{border:0;border-radius:16px;background:var(--navy);color:var(--cream);padding:16px 20px}
+.hs code{background:none;color:inherit}
+.hs .k{color:var(--tang)}.hs .C{color:var(--gold)}.hs .op{color:#ff9d6b}.hs .cm{color:#9aa9c8}.hs .s{color:#f6c08d}
+.hs.bad{background:#5a2420}
+.err{border-left:0;border-radius:14px}
+.cle{border-left:0;border-radius:16px;background:var(--sun);color:var(--navy)}
+.cle b{color:var(--navy)}
+article .partnum{border-top-color:var(--navy);color:var(--acc)}
+.groupe{border-top-color:var(--navy)}
+.toc a{border-left:0;padding-left:0}
+.toc a:hover,.toc a.on{color:var(--acc);font-weight:700}
+th{color:var(--navy);border-bottom:3px solid var(--navy)}
+.chips a{border:2px solid var(--navy);background:none}
+.chips a[aria-current=page]{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+.chips a[aria-current=page] i{color:var(--tang)}
+.seg button{border:2px solid var(--navy);background:none}
+.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+button.b{font-family:"DM Sans",system-ui,sans-serif;background:var(--navy);border-color:var(--navy);color:var(--cream)}
+button.b.sec{background:none;color:var(--navy);border:2px solid var(--navy)}
+.suiv a{border:2px solid var(--navy);background:none}
+.suiv a.next{background:var(--navy);color:var(--cream);border-color:var(--navy)}
+.suite{border-bottom-color:var(--tang)}
+textarea{font-family:"DM Sans",system-ui,sans-serif;background:#fffaf0;border:2px solid var(--navy)}
+textarea.code{font-family:"JetBrains Mono",ui-monospace,monospace}
+.tests pre,.q details .c pre,.manuel pre{background:var(--sand)}
+.nb{background:#fffaf0}
+.arbre-svg rect{fill:#fffaf0}
+.view.arbres .bandeau .chips a{border-color:var(--cream);color:var(--cream)}
+.view.arbres .bandeau .chips a i{color:var(--cream);opacity:.85}
+.view.arbres .bandeau .chips a[aria-current=page]{background:var(--coral);border-color:var(--coral);color:var(--navy)}
+.view.arbres .bandeau .chips a[aria-current=page] i{color:var(--navy)}
+.view.arbres .bandeau .chips span{color:var(--cream)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand">Haskell <span>· L3</span></div>
+  <nav class="tabs" aria-label="Pages">
+    <span class="tdlab">TD 3 · Typage</span><a href="#cours" data-vue="v-cours">Cours</a><a href="#exercices" data-vue="v-exercices">Exercices</a>
+    <span class="tdsep" aria-hidden="true"></span>
+    <span class="tdlab arb">TD · Arbres</span><a href="#arbres" data-vue="v-arbres" class="arb">Exercices</a>
+  </nav>
+  <div class="prog" id="prog"></div>
+</div></header>
+
+<main>
+<!-- ================= COURS ================= -->
+<div class="view" id="v-cours">
+<div class="bandeau"><div class="page">
+  <div class="hero">
+    <p class="kicker">Programmation fonctionnelle · L3 · Cours</p>
+    <h1>Déclarer ses types, puis enchaîner les échecs avec <code style="font-size:.85em;background:none;padding:0">&gt;&gt;=</code></h1>
+    <p class="lede">Deux idées à maîtriser pour le TD 3 : écrire et utiliser un type avec <code>data</code>, et faire circuler un <code>Maybe</code> dans une chaîne de calculs sans escalier de <code>case</code>.</p>
+  </div>
+
+  <figure class="rail" id="rail" aria-label="Démonstration de >>=">
+    <div class="rail-h">
+      <code class="expr" id="rail-expr"></code>
+      <div class="seg" id="rail-mode" role="group" aria-label="Type"></div>
+    </div>
+    <p class="lbl">Pile de départ <code>p</code></p>
+    <div class="seg" id="rail-piles" role="group" aria-label="Pile de départ" style="margin-bottom:18px"></div>
+    <div class="etapes" id="rail-etapes"></div>
+    <p class="rail-note">Choisis une pile. Chaque étape reçoit le résultat de la précédente. Dès qu'un <code>Nothing</code> apparaît, <code>&gt;&gt;=</code> saute toutes les fonctions suivantes et le fait passer tel quel jusqu'au bout.</p>
+  </figure>
+</div></div>
+<div class="page">
+  <div class="cours">
+    <nav class="toc" aria-label="Sommaire">
+      <p>I. Écrire des types</p>
+      <a href="#d-idee">L'idée</a>
+      <a href="#d-syntaxe">La syntaxe, cas par cas</a>
+      <a href="#d-constructeurs">Les constructeurs sont des fonctions</a>
+      <a href="#d-deriving">deriving</a>
+      <a href="#d-motifs">Filtrer par motif</a>
+      <a href="#d-erreurs">Erreurs fréquentes</a>
+      <a href="#d-quiz">Teste-toi</a>
+      <p>II. Maybe et &gt;&gt;=</p>
+      <a href="#m-pourquoi">Avouer l'échec</a>
+      <a href="#m-consommer">Consommer un Maybe</a>
+      <a href="#m-escalier">L'escalier de case</a>
+      <a href="#m-bind">L'opérateur &gt;&gt;=</a>
+      <a href="#m-chainer">Chaîner, pas à pas</a>
+      <a href="#m-lambdas">Garder des valeurs</a>
+      <a href="#m-pieges">Pièges</a>
+      <a href="#m-either">Either</a>
+      <a href="#m-quiz">Teste-toi</a>
+      <a href="#resume">Fiche résumé</a>
+    </nav>
+
+    <article>
+      <p class="partnum">Partie I</p>
+      <h2 class="part">Écrire ses propres types avec <code style="background:none;padding:0;font-size:.85em">data</code></h2>
+
+      <h3 id="d-idee"><span class="n">1</span>L'idée</h3>
+      <p>Un type, c'est un ensemble de valeurs possibles. Avec <code>data</code>, tu crées un nouveau type en listant <strong>toutes les formes</strong> qu'une valeur de ce type peut prendre. Chaque forme est un <strong>constructeur</strong>.</p>
+      <pre class="hs">data Pile a = Vide | Sommet a (Pile a)</pre>
+      <p>Se lit : « une <code>Pile a</code>, c'est <em>soit</em> <code>Vide</code>, <em>soit</em> un <code>Sommet</code> qui contient un <code>a</code> et une autre <code>Pile a</code> ». Le <code>|</code> veut dire « ou ».</p>
+      <div class="cle">À gauche du <code>=</code> : le <b>type</b>. À droite : les <b>constructeurs</b>, séparés par <code>|</code>.</div>
+
+      <h3 id="d-syntaxe"><span class="n">2</span>La syntaxe, cas par cas</h3>
+      <p><strong>Énumération</strong> : des constructeurs sans rien dedans. Comme <code>Bool</code>, qui est défini par <code>data Bool = False | True</code>.</p>
+      <pre class="hs">data Couleur = Rouge | Vert | Bleu</pre>
+      <p><strong>Constructeur avec des champs</strong> : on écrit les types des champs après le nom, séparés par des espaces (pas de virgules). Le type et le constructeur peuvent porter le même nom, ils vivent dans deux mondes séparés.</p>
+      <pre class="hs">data Point = Point Int Int        -- Point 1 2 est une valeur de type Point</pre>
+      <p><strong>Plusieurs constructeurs avec des champs</strong> : chaque forme a ses propres champs.</p>
+      <pre class="hs">data Forme = Cercle Double | Rectangle Double Double</pre>
+      <p><strong>Paramètre de type</strong> : la petite lettre après le nom du type est un « trou » pour n'importe quel type. <code>Boite Int</code>, <code>Boite String</code>… sont tous des types différents fabriqués par le même modèle.</p>
+      <pre class="hs">data Boite a = Boite a
+data Maybe a = Nothing | Just a      -- déjà dans le Prelude, c'est juste un data !</pre>
+      <p><strong>Type récursif</strong> : un constructeur contient une valeur du type qu'on est en train de définir. C'est ce qui permet des structures de taille quelconque.</p>
+      <pre class="hs">data Pile a = Vide | Sommet a (Pile a)
+data File a = FileVide | Tete a (File a)</pre>
+      <p>Les parenthèses dans <code>(Pile a)</code> sont obligatoires : sans elles, <code>Sommet a Pile a</code> se lirait comme quatre champs.</p>
+
+      <h3 id="d-constructeurs"><span class="n">3</span>Les constructeurs sont des fonctions</h3>
+      <p>Un constructeur avec des champs est une fonction qui fabrique une valeur du type. Un constructeur sans champ est directement une valeur. Dans ghci :</p>
+      <pre class="hs">Vide   :: Pile a
+Sommet :: a -> Pile a -> Pile a
+Just   :: a -> Maybe a
+Cercle :: Double -> Forme</pre>
+      <p>Donc <code>Sommet 3 Vide</code>, c'est la fonction <code>Sommet</code> appliquée à <code>3</code> et à <code>Vide</code>. C'est pour ça que <code>empiler x p = Sommet x p</code> marche.</p>
+      <table>
+        <thead><tr><th>Où il apparaît</th><th>Le type <code>Pile</code></th><th>Les constructeurs <code>Vide</code>, <code>Sommet</code></th></tr></thead>
+        <tbody>
+          <tr><td>Dans une signature (après <code>::</code>)</td><td>oui : <code>Pile a -> Int</code></td><td>jamais</td></tr>
+          <tr><td>Dans une valeur, un motif</td><td>jamais</td><td>oui : <code>taille (Sommet x p) = …</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="d-deriving"><span class="n">4</span><code style="background:none;padding:0">deriving</code></h3>
+      <p>Par défaut, ton nouveau type ne sait rien faire : impossible de l'afficher ou de le comparer. <code>deriving</code> demande au compilateur d'écrire ces capacités à ta place.</p>
+      <pre class="hs">data Pile a = Vide | Sommet a (Pile a) deriving (Show, Read, Eq)</pre>
+      <ul>
+        <li><code>Show</code> : ghci peut afficher la valeur (<code>show</code>). Sans lui : erreur <code>No instance for (Show (Pile Integer))</code>.</li>
+        <li><code>Eq</code> : on peut tester <code>==</code>. Deux valeurs sont égales si même constructeur et mêmes champs.</li>
+        <li><code>Read</code> : l'inverse de <code>Show</code>, on peut lire une valeur depuis une chaîne.</li>
+      </ul>
+
+      <h3 id="d-motifs"><span class="n">5</span>Filtrer par motif</h3>
+      <p>Pour écrire une fonction sur un <code>data</code>, tu écris <strong>une équation par constructeur</strong>. Le motif ouvre la valeur et donne un nom à chaque champ.</p>
+      <div class="boites" aria-label="La valeur Sommet 1 (Sommet 2 Vide) vue comme des boîtes emboîtées">
+        <div class="nb x"><span>Sommet</span><b>1</b><div class="nb"><span>Sommet</span><b>2</b><div class="nb v">Vide</div></div></div>
+      </div>
+      <p class="legende">Avec le motif <code>(Sommet x p)</code> sur <code>Sommet 1 (Sommet 2 Vide)</code>, on obtient <code>x = 1</code> et <code>p = Sommet 2 Vide</code> : la boîte intérieure entière.</p>
+      <pre class="hs">taille :: Pile a -> Int
+taille Vide = 0
+taille (Sommet x p) = 1 + taille p
+
+aire :: Forme -> Double
+aire (Cercle r) = 3.14 * r * r
+aire (Rectangle l h) = l * h</pre>
+      <p>C'est exactement ce que tu fais déjà avec les listes : une liste est elle aussi un type récursif à deux constructeurs.</p>
+      <table>
+        <thead><tr><th></th><th>Liste</th><th>Pile</th></tr></thead>
+        <tbody>
+          <tr><td>Cas vide</td><td><code>[]</code></td><td><code>Vide</code></td></tr>
+          <tr><td>Un élément + la suite</td><td><code>(x:xs)</code></td><td><code>(Sommet x p)</code></td></tr>
+          <tr><td>Appel récursif sur</td><td><code>xs</code></td><td><code>p</code></td></tr>
+        </tbody>
+      </table>
+      <p>Couvre <strong>tous</strong> les constructeurs. Si tu en oublies un, ça compile, mais le programme plante à l'exécution sur ce cas (<code>Non-exhaustive patterns</code>).</p>
+
+      <h3 id="d-erreurs"><span class="n">6</span>Erreurs fréquentes</h3>
+      <p><strong>Oublier les parenthèses autour du motif.</strong> <code>taille Sommet x p</code> donne trois arguments à <code>taille</code> au lieu d'un.</p>
+      <pre class="hs bad">taille Vide = 0
+taille Sommet x p = 1 + taille p      -- faux</pre>
+      <pre class="err">equations for `taille' have different numbers of arguments</pre>
+      <p><strong>Mettre un constructeur dans une signature.</strong> <code>tete :: Sommet a -> Maybe a</code> est faux : dans une signature on écrit le <em>type</em>, <code>Pile a</code>.</p>
+      <p><strong>Minuscule.</strong> Types et constructeurs commencent par une majuscule. <code>data pile a = vide | …</code> ne compile pas.</p>
+      <p><strong>Réutiliser un nom de constructeur.</strong> Deux types d'un même fichier ne peuvent pas avoir chacun un constructeur <code>Vide</code>. D'où <code>FileVide</code> dans le TD.</p>
+
+      <div class="quiz" id="d-quiz">
+        <h4>Teste-toi</h4>
+        <details><summary>Déclare un type <code>Feu</code> avec trois couleurs, affichable et comparable.</summary><div class="c"><pre class="hs">data Feu = Vert | Orange | Rouge deriving (Show, Eq)</pre></div></details>
+        <details><summary>Quel est le type du constructeur <code>Tete</code> dans <code>data File a = FileVide | Tete a (File a)</code> ?</summary><div class="c"><pre class="hs">Tete :: a -> File a -> File a</pre></div></details>
+        <details><summary>Écris <code>somme :: Pile Int -> Int</code>.</summary><div class="c"><pre class="hs">somme :: Pile Int -> Int
+somme Vide = 0
+somme (Sommet x p) = x + somme p</pre></div></details>
+      </div>
+
+      <p class="partnum">Partie II</p>
+      <h2 class="part"><code style="background:none;padding:0;font-size:.85em">Maybe</code>, puis l'opérateur <code style="background:none;padding:0;font-size:.85em">&gt;&gt;=</code></h2>
+
+      <h3 id="m-pourquoi"><span class="n">7</span>Avouer l'échec dans le type</h3>
+      <p><code>head []</code> ou <code>[1,2] !! 5</code> plantent : leur type promet un résultat qu'elles ne peuvent pas toujours donner. La solution du TD : renvoyer un <code>Maybe</code>, qui a une case prévue pour « pas de résultat ».</p>
+      <pre class="hs">data Maybe a = Nothing | Just a
+
+tete :: Pile a -> Maybe a
+tete Vide = Nothing
+tete (Sommet x p) = Just x</pre>
+      <p>Maintenant, celui qui appelle <code>tete</code> est <strong>obligé</strong> de gérer le cas <code>Nothing</code> : un <code>Maybe Int</code> n'est pas un <code>Int</code>, on ne peut pas faire <code>tete p + 1</code>.</p>
+
+      <h3 id="m-consommer"><span class="n">8</span>Consommer un Maybe</h3>
+      <p>Trois façons de sortir la valeur, de la plus explicite à la plus courte :</p>
+      <pre class="hs">case tete p of                         -- 1. filtrage
+  Nothing -> "pile vide"
+  Just x -> "sommet : " ++ show x
+
+maybe "pile vide" (\x -> "sommet : " ++ show x) (tete p)   -- 2. maybe
+
+fromMaybe 0 (tete p)                    -- 3. valeur par défaut (Data.Maybe)</pre>
+      <p>Ces trois-là <strong>terminent</strong> le <code>Maybe</code> : on en sort une valeur normale. <code>&gt;&gt;=</code> fait autre chose : il <strong>continue</strong> un calcul qui peut encore échouer.</p>
+
+      <h3 id="m-escalier"><span class="n">9</span>L'escalier de <code style="background:none;padding:0">case</code></h3>
+      <p>Pour le 3<sup>e</sup> élément d'une pile, il faut dépiler deux fois puis lire la tête. Chaque étape peut échouer, donc chaque étape demande son <code>case</code> :</p>
+      <pre class="hs bad">troisieme :: Pile a -> Maybe a
+troisieme p = case depilerSafe p of
+  Nothing -> Nothing
+  Just r -> case depilerSafe r of
+    Nothing -> Nothing
+    Just r2 -> tete r2</pre>
+      <p>Le motif se répète : « si c'est <code>Nothing</code>, renvoie <code>Nothing</code> ; sinon, passe la valeur à l'étape suivante ». Ce motif répété, c'est exactement <code>&gt;&gt;=</code>.</p>
+
+      <h3 id="m-bind"><span class="n">10</span>L'opérateur <code style="background:none;padding:0">&gt;&gt;=</code></h3>
+      <pre class="hs">(>>=) :: Maybe a -> (a -> Maybe b) -> Maybe b</pre>
+      <p>À gauche : un résultat qui a peut-être échoué. À droite : la prochaine étape, une fonction qui prend une valeur <em>normale</em> et peut elle-même échouer. Sa définition tient en deux lignes. Si on l'écrivait nous-mêmes :</p>
+      <pre class="hs">lier :: Maybe a -> (a -> Maybe b) -> Maybe b
+lier Nothing f = Nothing       -- échec : on ne lance même pas f
+lier (Just x) f = f x          -- succès : on déballe x et on le donne à f</pre>
+      <div class="cle"><code>Nothing &gt;&gt;= f</code> vaut <b>Nothing</b>. <code>Just x &gt;&gt;= f</code> vaut <b>f x</b>. C'est tout.</div>
+      <p>Avec ça, l'escalier devient une ligne. C'est le calcul de la figure en haut de la page :</p>
+      <pre class="hs">troisieme :: Pile a -> Maybe a
+troisieme p = depilerSafe p >>= depilerSafe >>= tete</pre>
+
+      <h3 id="m-chainer"><span class="n">11</span>Chaîner, pas à pas</h3>
+      <p><code>&gt;&gt;=</code> se lit de gauche à droite : <code>a &gt;&gt;= f &gt;&gt;= g</code> veut dire <code>(a &gt;&gt;= f) &gt;&gt;= g</code>. Évaluons à la main.</p>
+      <pre class="hs">troisieme (Sommet 1 (Sommet 2 (Sommet 3 Vide)))
+= depilerSafe (Sommet 1 (…)) >>= depilerSafe >>= tete
+= Just (Sommet 2 (Sommet 3 Vide)) >>= depilerSafe >>= tete
+= depilerSafe (Sommet 2 (Sommet 3 Vide)) >>= tete      -- Just x >>= f = f x
+= Just (Sommet 3 Vide) >>= tete
+= tete (Sommet 3 Vide)
+= Just 3</pre>
+      <pre class="hs">troisieme (Sommet 1 Vide)
+= depilerSafe (Sommet 1 Vide) >>= depilerSafe >>= tete
+= Just Vide >>= depilerSafe >>= tete
+= depilerSafe Vide >>= tete
+= Nothing >>= tete                                       -- Nothing >>= f = Nothing
+= Nothing</pre>
+      <p>Chaque fonction de la chaîne doit avoir la forme <code>quelqueChose -> Maybe …</code>, et ce qu'elle prend doit correspondre à ce que l'étape précédente met dans son <code>Just</code>.</p>
+
+      <h3 id="m-lambdas"><span class="n">12</span>Garder des valeurs intermédiaires</h3>
+      <p>Parfois on a besoin de plusieurs résultats à la fois, par exemple pour additionner les deux premiers éléments. On met alors une lambda à droite de <code>&gt;&gt;=</code> : elle donne un nom à la valeur déballée, et ce nom reste utilisable jusqu'à la fin de l'expression.</p>
+      <pre class="hs">sommeDeux :: Pile Int -> Maybe Int
+sommeDeux p = tete p >>= \x ->
+              depilerSafe p >>= \r ->
+              tete r >>= \y ->
+              Just (x + y)</pre>
+      <p>Lis chaque ligne comme « récupère <code>x</code>… puis récupère <code>r</code>… ». La dernière étape ne peut pas échouer, mais elle doit quand même renvoyer un <code>Maybe</code> : d'où le <code>Just</code> final. C'est la technique de <code>echanger</code> à l'exercice 5.</p>
+
+      <h3 id="m-pieges"><span class="n">13</span>Pièges</h3>
+      <p><strong>La fonction de droite doit renvoyer un Maybe.</strong> <code>estVide</code> renvoie un <code>Bool</code>, donc elle ne peut pas suivre un <code>&gt;&gt;=</code> :</p>
+      <pre class="hs bad">f p = depilerSafe p >>= estVide       -- faux</pre>
+      <pre class="err">Couldn't match type `Bool' with `Maybe Bool'
+  In the second argument of `(>>=)', namely `estVide'</pre>
+      <p><strong>Oublier le <code>Just</code> final</strong> dans une chaîne avec lambdas : <code>… >>= \y -> x + y</code> renvoie un <code>Int</code>, pas un <code>Maybe Int</code>.</p>
+      <p><strong>Mettre une fonction à gauche.</strong> À gauche de <code>&gt;&gt;=</code>, il faut une <em>valeur</em> <code>Maybe</code> (<code>depilerSafe p</code>), pas une fonction (<code>depilerSafe</code>).</p>
+
+      <h3 id="m-either"><span class="n">14</span>Either : dire pourquoi ça échoue</h3>
+      <p><code>Nothing</code> ne dit pas ce qui a raté. <code>Either</code> a deux constructeurs avec champ : <code>Left</code> porte l'erreur, <code>Right</code> porte le résultat.</p>
+      <pre class="hs">data Either a b = Left a | Right b
+
+teteE :: Pile a -> Either String a
+teteE Vide = Left "pile vide"
+teteE (Sommet x p) = Right x</pre>
+      <p><code>&gt;&gt;=</code> marche pareil : <code>Left e &gt;&gt;= f</code> vaut <code>Left e</code> (l'erreur traverse tout), <code>Right x &gt;&gt;= f</code> vaut <code>f x</code>. Bascule la figure en haut de page sur <code>Either</code> pour le voir.</p>
+      <pre class="hs">secondE :: Pile a -> Either String a
+secondE p = depilerE p >>= teteE</pre>
+      <p>Pour aller plus loin, on remplace <code>String</code> par un <code>data</code> d'erreurs (<code>data ErreurPile = PileVide | …</code>) : les deux parties du cours se rejoignent.</p>
+
+      <div class="quiz" id="m-quiz">
+        <h4>Teste-toi</h4>
+        <details><summary>Que vaut <code>Just 4 &gt;&gt;= (\x -> Just (x * 2))</code> ?</summary><div class="c"><p><code>Just 8</code> : on déballe 4 et on le donne à la fonction.</p></div></details>
+        <details><summary>Que vaut <code>Nothing &gt;&gt;= (\x -> Just (x * 2))</code> ?</summary><div class="c"><p><code>Nothing</code> : la fonction n'est jamais appelée.</p></div></details>
+        <details><summary>Écris <code>second :: Pile a -> Maybe a</code> avec <code>&gt;&gt;=</code>.</summary><div class="c"><pre class="hs">second :: Pile a -> Maybe a
+second p = depilerSafe p >>= tete</pre></div></details>
+        <details><summary>Pourquoi <code>tete p &gt;&gt;= depilerSafe</code> ne compile pas ?</summary><div class="c"><p><code>tete p</code> contient un élément de type <code>a</code>, mais <code>depilerSafe</code> attend une <code>Pile a</code>. Le contenu du <code>Just</code> doit correspondre à l'entrée de l'étape suivante.</p></div></details>
+      </div>
+
+      <h3 id="resume">Fiche résumé</h3>
+      <table>
+        <thead><tr><th>Je veux…</th><th>J'écris</th></tr></thead>
+        <tbody>
+          <tr><td>Déclarer un type à plusieurs formes</td><td><code>data T = A | B Int | C T</code></td></tr>
+          <tr><td>Pouvoir l'afficher, le comparer</td><td><code>deriving (Show, Eq)</code></td></tr>
+          <tr><td>Une fonction sur ce type</td><td>une équation par constructeur, motif entre parenthèses</td></tr>
+          <tr><td>Une fonction qui peut échouer</td><td>renvoyer <code>Maybe b</code> (ou <code>Either e b</code>)</td></tr>
+          <tr><td>Finir un Maybe en valeur normale</td><td><code>case</code>, <code>maybe</code>, <code>fromMaybe</code></td></tr>
+          <tr><td>Enchaîner des étapes qui peuvent échouer</td><td><code>m &gt;&gt;= f &gt;&gt;= g</code></td></tr>
+          <tr><td>Garder un résultat intermédiaire</td><td><code>m &gt;&gt;= \x -> … Just (…)</code></td></tr>
+        </tbody>
+      </table>
+      <a class="suite" href="#exo-1">Passer aux exercices</a>
+    </article>
+  </div>
+</div>
+</div>
+
+<!-- ================= EXERCICES ================= -->
+<div class="view" id="v-exercices" hidden>
+<div class="bandeau"><div class="page exos">
+  <div class="hero" style="padding-bottom:28px">
+    <p class="kicker">Programmation fonctionnelle · L3 · TD 3</p>
+    <h1>Exercices : typage sûr et structures de données</h1>
+    <p class="lede">Écris ta réponse, teste-la sur le playground Haskell, ouvre l'indice ou la correction si besoin.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</div></div>
+<div class="page exos">
+  <div id="main"></div>
+  <footer>Tes réponses restent enregistrées dans ce navigateur. Les types <code>Pile</code>/<code>File</code> et les fonctions des questions précédentes (version correction) sont ajoutés automatiquement aux tests si tu ne les écris pas.</footer>
+</div>
+</div>
+
+<!-- ================= TD ARBRES ================= -->
+<div class="view arbres" id="v-arbres" hidden>
+<div class="bandeau"><div class="page exos">
+  <div class="hero" style="padding-bottom:28px">
+    <p class="kicker">Programmation fonctionnelle · L3 · TD Arbres</p>
+    <h1>Arbres binaires</h1>
+    <p class="lede">Définir un type récursif, puis écrire des fonctions qui suivent sa forme : une équation par constructeur, un appel récursif par sous-arbre. On factorise ensuite par un pliage, avant les arbres binaires de recherche.</p>
+    <div class="chips" id="chips-a"></div>
+  </div>
+</div></div>
+<div class="page exos">
+  <div id="main-a"></div>
+  <footer>Tes réponses restent enregistrées dans ce navigateur. Le type <code>ArbreBinaire</code>, la valeur <code>arbre</code> et les fonctions des questions précédentes (version correction) sont ajoutés automatiquement aux tests si tu ne les écris pas.</footer>
+</div>
+</div>
+</main>
+
+<script>
+// ===== Données du TD 3 + générateur de programmes de test =====
+const PRELUDE_TYPES = {
+  Pile: "data Pile a = Vide | Sommet a (Pile a) deriving (Show, Read, Eq)",
+  File: "data File a = FileVide | Tete a (File a) deriving (Show, Read, Eq)"
+};
+
+// Corrections réutilisées comme prérequis quand l'exercice en dépend
+const REF = {
+  minSafe: "minSafe :: Ord a => [a] -> Maybe a\nminSafe [] = Nothing\nminSafe (x:xs) = Just (minimum (x:xs))",
+  tete: "tete :: Pile a -> Maybe a\ntete Vide = Nothing\ntete (Sommet x p) = Just x",
+  depilerSafe: "depilerSafe :: Pile a -> Maybe (Pile a)\ndepilerSafe Vide = Nothing\ndepilerSafe (Sommet x p) = Just p",
+  empiler: "empiler :: a -> Pile a -> Pile a\nempiler x p = Sommet x p",
+  enfiler: "enfiler :: a -> File a -> File a\nenfiler x FileVide = Tete x FileVide\nenfiler x (Tete y f) = Tete y (enfiler x f)",
+  teteE: "teteE :: Pile a -> Either String a\nteteE Vide = Left \"pile vide\"\nteteE (Sommet x p) = Right x",
+  depilerE: "depilerE :: Pile a -> Either String (Pile a)\ndepilerE Vide = Left \"pile vide\"\ndepilerE (Sommet x p) = Right p",
+  divSafe: "divSafe :: Int -> Int -> Maybe Int\ndivSafe x 0 = Nothing\ndivSafe x n = Just (div x n)"
+};
+
+const EXOS = [
+{ n: 1, titre: "Rendre sûres des fonctions partielles",
+  intro: "Deux fonctions du Prelude sont partielles : elles promettent un résultat pour toute entrée, mais lèvent une erreur sur certaines d'entre elles. Réécrivez-en une version totale, dont le type avoue l'échec.",
+  qs: [
+  { id: "1-1", sig: "atSafe :: [a] -> Int -> Maybe a",
+    enonce: "L'opérateur <code>!!</code> accède à un élément par son indice, et provoque une erreur si l'indice est hors limites.<ul><li>retourne <code>Just x</code> si l'élément existe à l'indice donné ;</li><li>retourne <code>Nothing</code> si l'indice est invalide (trop grand ou négatif).</li></ul>",
+    types: [], needs: [],
+    tests: [
+      ["atSafe [1,2,3,4] 2", "Just 3"],
+      ["atSafe [1,2,3,4] 10", "Nothing"],
+      ["atSafe [1,2,3,4] (-1)", "Nothing"]],
+    indice: "Récursion sur la liste : à chaque pas, tu avances d'un élément <em>et</em> tu enlèves 1 à l'indice. Trois cas : liste vide, indice négatif, indice 0.",
+    reponse: "atSafe :: [a] -> Int -> Maybe a\natSafe [] n = Nothing\natSafe (x:xs) n = if n < 0 then Nothing\n                  else if n == 0 then Just x\n                  else atSafe xs (n - 1)" },
+  { id: "1-2", sig: "minSafe :: Ord a => [a] -> Maybe a",
+    enonce: "<code>minimum</code> retourne le plus petit élément d'une liste, et échoue sur la liste vide.",
+    types: [], needs: [],
+    tests: [
+      ["minSafe [7,8,2,4]", "Just 2"],
+      ["minSafe ([] :: [Int])", "Nothing", "minSafe []"]],
+    indice: "Le seul cas dangereux, c'est la liste vide. Une fois que tu sais qu'il y a au moins un élément, <code>minimum</code> ne peut plus planter.",
+    reponse: REF.minSafe },
+  { id: "1-3", theorie: true,
+    enonce: "En deux lignes, dites pourquoi la contrainte <code>Ord a</code> apparaît dans la signature de <code>minSafe</code> et pas dans celle de <code>atSafe</code>.",
+    indice: "Demande-toi quelle fonction a besoin de <em>comparer</em> deux éléments de la liste entre eux.",
+    reponse: "minSafe doit comparer les éléments entre eux pour trouver le plus petit, donc il faut que le type a soit ordonné (Ord a).\natSafe ne regarde jamais les éléments : il compare seulement l'indice, qui est un Int, et renvoie l'élément tel quel, donc a peut être n'importe quoi." }
+  ]},
+{ n: 2, titre: "Consommer un Maybe",
+  intro: "Écrire une fonction qui retourne un <code>Maybe</code> est une chose ; en utiliser une en est une autre. Ces questions portent sur la même fonction, écrite trois fois. <code>minSafe</code> est fourni automatiquement dans les tests (tu peux aussi le réécrire).",
+  qs: [
+  { id: "2-1", sig: "decrireMin :: [Int] -> String", sous: "Avec case ... of",
+    enonce: "Écrivez <code>decrireMin :: [Int] -> String</code> qui utilise <code>minSafe</code> et décrit son résultat.",
+    types: [], needs: ["minSafe"],
+    tests: [
+      ["decrireMin [7,8,2,4]", "\"le minimum est 2\""],
+      ["decrireMin []", "\"liste vide\""]],
+    check: { must: ["case"], msg: "Cette version doit utiliser case ... of." },
+    indice: "<code>case minSafe xs of</code> puis deux branches : <code>Nothing -> ...</code> et <code>Just x -> ...</code>. Pour coller un nombre à une chaîne : <code>show x</code>.",
+    reponse: "decrireMin :: [Int] -> String\ndecrireMin xs = case minSafe xs of\n  Nothing -> \"liste vide\"\n  Just x -> \"le minimum est \" ++ show x" },
+  { id: "2-2", sig: "decrireMin' :: [Int] -> String", sous: "Avec maybe",
+    enonce: "Réécrivez la même fonction sous le nom <code>decrireMin'</code>, en une seule ligne, à l'aide de <code>maybe</code>.<p class=\"rappel\">Rappel : <code>maybe :: b -> (a -> b) -> Maybe a -> b</code>.</p>",
+    types: [], needs: ["minSafe"],
+    tests: [
+      ["decrireMin' [7,8,2,4]", "\"le minimum est 2\""],
+      ["decrireMin' []", "\"liste vide\""]],
+    check: { must: ["maybe"], mustNot: ["case"], msg: "Utilise maybe, sans case." },
+    indice: "Le 1er argument de <code>maybe</code> est ce qu'on renvoie pour <code>Nothing</code>, le 2e est une fonction appliquée à la valeur dans le <code>Just</code> (une lambda <code>\\x -> ...</code> fait l'affaire).",
+    reponse: "decrireMin' :: [Int] -> String\ndecrireMin' xs = maybe \"liste vide\" (\\x -> \"le minimum est \" ++ show x) (minSafe xs)" },
+  { id: "2-3", sig: "minOuZero :: [Int] -> Int", sous: "Avec fromMaybe",
+    enonce: "Écrivez <code>minOuZero :: [Int] -> Int</code>, qui retourne le minimum de la liste, ou 0 si elle est vide.",
+    types: [], needs: ["minSafe"],
+    tests: [
+      ["minOuZero [7,8,2,4]", "2"],
+      ["minOuZero []", "0"]],
+    check: { must: ["fromMaybe"], msg: "Utilise fromMaybe." },
+    indice: "<code>fromMaybe :: a -> Maybe a -> a</code> vient de <code>Data.Maybe</code> (l'import est déjà ajouté dans les tests). Le 1er argument est la valeur par défaut.",
+    reponse: "import Data.Maybe (fromMaybe)\n\nminOuZero :: [Int] -> Int\nminOuZero xs = fromMaybe 0 (minSafe xs)" },
+  { id: "2-4", theorie: true,
+    enonce: "<code>minOuZero [7,8,2,4]</code> et <code>minOuZero [0,5]</code> retournent toutes deux une valeur parfaitement plausible. En deux lignes : quelle information a-t-on perdue, et dans quel cas cette perte devient-elle un bug ?",
+    indice: "Compare <code>minOuZero []</code> et <code>minOuZero [0,5]</code>. Peut-on encore les distinguer ?",
+    reponse: "On a perdu la différence entre « la liste est vide » et « le minimum vaut vraiment 0 » : minOuZero [] et minOuZero [0,5] renvoient tous les deux 0.\nÇa devient un bug dès que 0 est une valeur possible et que l'appelant doit traiter le cas vide à part (ex : prix minimum d'un panier vide affiché « 0 € », moyenne ou division faite sur une liste vide)." }
+  ]},
+{ n: 3, titre: "Des piles…",
+  intro: "On reprend le type de pile vu en cours (il est déjà déclaré dans les tests, inutile de le recopier) :",
+  code: PRELUDE_TYPES.Pile,
+  qs: [
+  { id: "3-1", sig: "estVide :: Pile a -> Bool",
+    enonce: "Écrivez la fonction qui indique si la pile est vide.",
+    types: ["Pile"], needs: [],
+    tests: [
+      ["estVide (Sommet 3 Vide)", "False"],
+      ["estVide Vide", "True"]],
+    indice: "Deux équations, une par constructeur : <code>Vide</code> et <code>Sommet x p</code>.",
+    reponse: "estVide :: Pile a -> Bool\nestVide Vide = True\nestVide (Sommet x p) = False" },
+  { id: "3-2", sig: "tete :: Pile a -> Maybe a",
+    enonce: "Écrivez la fonction qui retourne l'élément au sommet, s'il existe.",
+    types: ["Pile"], needs: [],
+    tests: [
+      ["tete (Sommet 3 Vide)", "Just 3"],
+      ["tete (Vide :: Pile Int)", "Nothing", "tete Vide"]],
+    indice: "Même découpage que <code>estVide</code>, mais on renvoie <code>Nothing</code> ou <code>Just</code> l'élément.",
+    reponse: REF.tete },
+  { id: "3-3", sig: "depiler :: Pile a -> Pile a",
+    enonce: "Écrivez la fonction qui retire le sommet d'une pile, et qui retourne <code>Vide</code> si la pile est déjà vide.",
+    types: ["Pile"], needs: [],
+    tests: [
+      ["depiler (Sommet 3 (Sommet 4 Vide))", "Sommet 4 Vide"],
+      ["depiler (Vide :: Pile Int)", "Vide", "depiler Vide"]],
+    indice: "Dans <code>Sommet x p</code>, <code>p</code> est déjà la pile sans son sommet.",
+    reponse: "depiler :: Pile a -> Pile a\ndepiler Vide = Vide\ndepiler (Sommet x p) = p" },
+  { id: "3-4", sig: "depilerSafe :: Pile a -> Maybe (Pile a)",
+    enonce: "Écrivez une seconde version, qui échoue explicitement sur la pile vide.",
+    types: ["Pile"], needs: [],
+    tests: [
+      ["depilerSafe (Sommet 3 (Sommet 4 Vide))", "Just (Sommet 4 Vide)"],
+      ["depilerSafe (Vide :: Pile Int)", "Nothing", "depilerSafe Vide"]],
+    indice: "Comme <code>depiler</code>, mais le cas vide donne <code>Nothing</code> et l'autre emballe le reste dans un <code>Just</code>.",
+    reponse: REF.depilerSafe },
+  { id: "3-5", theorie: true,
+    enonce: "Les deux fonctions sont totales : aucune ne lève d'exception. Pourtant une seule permet à l'appelant de savoir qu'il a dépilé une pile vide. En trois lignes : laquelle, pourquoi, et dans quelle situation l'autre reste-t-elle malgré tout le bon choix ?",
+    indice: "Que renvoient <code>depiler Vide</code> et <code>depiler (Sommet 1 Vide)</code> ? Est-ce qu'on peut les différencier ?",
+    reponse: "C'est depilerSafe : son type Maybe (Pile a) oblige à distinguer Nothing (il n'y avait rien à dépiler) de Just p.\ndepiler renvoie Vide dans les deux cas « pile vide » et « pile à un élément », donc l'appelant ne peut pas savoir s'il y avait quelque chose.\ndepiler reste le bon choix quand dépiler une pile vide n'est pas une erreur et qu'on veut juste « retirer le sommet s'il y en a un » (ex : annuler alors qu'il n'y a rien à annuler, ou vider une pile pas à pas)." },
+  { id: "3-6", sig: "empiler :: a -> Pile a -> Pile a",
+    enonce: "Écrivez la fonction qui place un élément au sommet de la pile.",
+    types: ["Pile"], needs: [],
+    tests: [
+      ["empiler 4 Vide", "Sommet 4 Vide"],
+      ["empiler 3 (Sommet 4 Vide)", "Sommet 3 (Sommet 4 Vide)"]],
+    indice: "Une seule ligne : c'est exactement ce que fait le constructeur <code>Sommet</code>.",
+    reponse: REF.empiler },
+  { id: "3-7", sig: "empilerTout :: [a] -> Pile a -> Pile a",
+    enonce: "Empilez tous les éléments de la liste, dans l'ordre, par une fonction récursive.",
+    types: ["Pile"], needs: ["empiler"],
+    tests: [
+      ["empilerTout [1,2,3] Vide", "Sommet 3 (Sommet 2 (Sommet 1 Vide))"],
+      ["empilerTout [] (Vide :: Pile Int)", "Vide", "empilerTout [] Vide"]],
+    indice: "Le 1er élément de la liste doit être empilé en premier (il finit tout en bas). Empile <code>x</code> sur la pile, puis rappelle la fonction sur <code>xs</code> avec cette nouvelle pile.",
+    reponse: "empilerTout :: [a] -> Pile a -> Pile a\nempilerTout [] p = p\nempilerTout (x:xs) p = empilerTout xs (empiler x p)" }
+  ]},
+{ n: 4, titre: "… et des files !",
+  intro: "Une file se définit sur le même schéma qu'une pile, mais on y entre par la queue et on en sort par la tête (type déjà déclaré dans les tests) :",
+  code: PRELUDE_TYPES.File,
+  note: "Le constructeur vide s'appelle ici <code>FileVide</code> et non <code>Vide</code> : <code>Vide</code> est déjà pris par <code>Pile</code> dans le même fichier, et deux types ne peuvent pas partager un nom de constructeur.",
+  qs: [
+  { id: "4-1", sig: "fileEstVide :: File a -> Bool",
+    enonce: "Indiquez si la file est vide.",
+    types: ["File"], needs: [],
+    tests: [
+      ["fileEstVide FileVide", "True"],
+      ["fileEstVide (Tete 3 (Tete 4 FileVide))", "False"]],
+    indice: "Copie de <code>estVide</code>, avec les constructeurs <code>FileVide</code> et <code>Tete</code>.",
+    reponse: "fileEstVide :: File a -> Bool\nfileEstVide FileVide = True\nfileEstVide (Tete x f) = False" },
+  { id: "4-2", sig: "suivant :: File a -> Maybe a",
+    enonce: "Écrivez la fonction qui retourne l'élément en tête de file, s'il existe.",
+    types: ["File"], needs: [],
+    tests: [
+      ["suivant (Tete 3 (Tete 4 FileVide))", "Just 3"],
+      ["suivant (FileVide :: File Int)", "Nothing", "suivant FileVide"]],
+    indice: "Même chose que <code>tete</code> pour les piles.",
+    reponse: "suivant :: File a -> Maybe a\nsuivant FileVide = Nothing\nsuivant (Tete x f) = Just x" },
+  { id: "4-3", sig: "defiler :: File a -> Maybe (File a)",
+    enonce: "Écrivez la fonction qui retire l'élément en tête. Le type retenu ici est celui que vous avez défendu à la question 5 de l'exercice précédent.",
+    types: ["File"], needs: [],
+    tests: [
+      ["defiler (Tete 3 (Tete 4 FileVide))", "Just (Tete 4 FileVide)"],
+      ["defiler (FileVide :: File Int)", "Nothing", "defiler FileVide"]],
+    indice: "Même chose que <code>depilerSafe</code>.",
+    reponse: "defiler :: File a -> Maybe (File a)\ndefiler FileVide = Nothing\ndefiler (Tete x f) = Just f" },
+  { id: "4-4", sig: "enfiler :: a -> File a -> File a", explique: true,
+    enonce: "Écrivez la fonction qui ajoute un élément en queue de file. Contrairement à <code>empiler</code>, elle doit parcourir toute la structure : dites en une ligne pourquoi.",
+    types: ["File"], needs: [],
+    tests: [
+      ["enfiler 4 FileVide", "Tete 4 FileVide"],
+      ["enfiler 5 (Tete 3 (Tete 4 FileVide))", "Tete 3 (Tete 4 (Tete 5 FileVide))"]],
+    indice: "Si la file est vide, l'élément devient la tête. Sinon, on garde la tête <code>y</code> et on enfile dans le reste de la file (récursion).",
+    reponse: "enfiler :: a -> File a -> File a\nenfiler x FileVide = Tete x FileVide\nenfiler x (Tete y f) = Tete y (enfiler x f)\n\n-- Pourquoi : on n'a accès directement qu'à la tête ; la queue est tout au\n-- fond de la structure, il faut donc descendre jusqu'à FileVide pour y ajouter x." },
+  { id: "4-5", sig: "enfilerTout :: [a] -> File a -> File a", explique: true,
+    enonce: "Enfilez tous les éléments de la liste, dans l'ordre, avec une fonction de pliage et sans aucune récursion explicite. Vous avez écrit <code>empilerTout</code> de manière récursive à l'exercice précédent : comparez les deux, et dites en une ligne laquelle des deux directions de pliage convient ici, et pourquoi.",
+    types: ["File"], needs: ["enfiler"],
+    tests: [
+      ["enfilerTout [1,2,3] FileVide", "Tete 1 (Tete 2 (Tete 3 FileVide))"],
+      ["enfilerTout [] (FileVide :: File Int)", "FileVide", "enfilerTout [] FileVide"]],
+    check: { must: ["fold"], noRec: "enfilerTout", msg: "Utilise foldl ou foldr, sans que enfilerTout s'appelle elle-même." },
+    indice: "<code>foldl f acc xs</code> traite les éléments de gauche à droite avec un accumulateur, comme ta version récursive de <code>empilerTout</code>. Attention à l'ordre des arguments : <code>enfiler</code> prend l'élément puis la file, alors que la fonction de <code>foldl</code> prend l'accumulateur puis l'élément.",
+    reponse: "enfilerTout :: [a] -> File a -> File a\nenfilerTout xs f = foldl (\\acc x -> enfiler x acc) f xs\n\n-- foldl : il faut enfiler 1 d'abord, puis 2, puis 3 (de gauche à droite),\n-- exactement comme l'accumulateur de empilerTout. foldr commencerait par 3\n-- et donnerait la file à l'envers." }
+  ]},
+{ n: 5, titre: "Chaîner des calculs faillibles",
+  intro: "Les fonctions de l'exercice 3 retournent toutes un <code>Maybe</code>. Les enchaîner à la main demanderait un <code>case ... of</code> par étape ; l'opérateur <code>>>=</code> du cours fait ce travail. <code>tete</code>, <code>depilerSafe</code> et <code>empiler</code> sont fournis dans les tests, ainsi que le type :",
+  code: PRELUDE_TYPES.Pile,
+  note: "Rappel : <code>m >>= f</code> applique <code>f</code> à la valeur contenue dans <code>m</code>, et propage <code>Nothing</code> si <code>m</code> est <code>Nothing</code>.",
+  qs: [
+  { id: "5-1", sig: "second :: Pile a -> Maybe a",
+    enonce: "Écrivez la fonction qui retourne le deuxième élément d'une pile, s'il existe. Composez <code>depilerSafe</code> et <code>tete</code> avec <code>>>=</code>, sans écrire un seul <code>case</code>.",
+    types: ["Pile"], needs: ["tete", "depilerSafe"],
+    tests: [
+      ["second (Sommet 1 (Sommet 2 (Sommet 3 Vide)))", "Just 2"],
+      ["second (Sommet 1 Vide)", "Nothing"],
+      ["second (Vide :: Pile Int)", "Nothing", "second Vide"]],
+    check: { must: [">>="], mustNot: ["case"], msg: "Utilise >>=, sans case." },
+    indice: "Le 2e élément, c'est la tête de la pile dépilée. <code>depilerSafe p</code> donne un <code>Maybe (Pile a)</code> : c'est le bon côté gauche pour <code>>>=</code>.",
+    reponse: "second :: Pile a -> Maybe a\nsecond p = depilerSafe p >>= tete" },
+  { id: "5-2", sig: "troisieme :: Pile a -> Maybe a",
+    enonce: "Même chose pour le troisième élément. Votre réponse doit tenir sur une ligne, et ne comporter aucune imbrication : c'est tout l'intérêt de <code>>>=</code>.",
+    types: ["Pile"], needs: ["tete", "depilerSafe"],
+    tests: [
+      ["troisieme (Sommet 1 (Sommet 2 (Sommet 3 Vide)))", "Just 3"],
+      ["troisieme (Sommet 1 (Sommet 2 Vide))", "Nothing"]],
+    check: { must: [">>="], mustNot: ["case"], msg: "Utilise >>=, sans case." },
+    indice: "Dépile deux fois, puis prends la tête : <code>>>=</code> se chaîne à la suite, sans parenthèses.",
+    reponse: "troisieme :: Pile a -> Maybe a\ntroisieme p = depilerSafe p >>= depilerSafe >>= tete" },
+  { id: "5-3", sig: "echanger :: Pile a -> Maybe (Pile a)",
+    enonce: "Écrivez la fonction qui échange les deux premiers éléments d'une pile, et qui échoue si la pile en contient moins de deux. Enchaînez <code>tete</code>, <code>depilerSafe</code> et <code>empiler</code> avec <code>>>=</code>.<p class=\"rappel\">Indication : une étape qui réussit toujours se termine par <code>Just &lt;resultat&gt;</code>.</p>",
+    types: ["Pile"], needs: ["tete", "depilerSafe", "empiler"],
+    tests: [
+      ["echanger (Sommet 1 (Sommet 2 (Sommet 3 Vide)))", "Just (Sommet 2 (Sommet 1 (Sommet 3 Vide)))"],
+      ["echanger (Sommet 1 Vide)", "Nothing"]],
+    check: { must: [">>="], mustNot: ["case"], msg: "Utilise >>=, sans case." },
+    indice: "Il te faut 4 morceaux : <code>x</code> (1er), le reste <code>r</code>, <code>y</code> (tête de <code>r</code>) et le reste <code>r2</code>. Récupère chacun avec <code>... >>= \\nom -> ...</code>, puis reconstruis : <code>Just (empiler y (empiler x r2))</code>.",
+    reponse: "echanger :: Pile a -> Maybe (Pile a)\nechanger p = tete p >>= \\x ->\n             depilerSafe p >>= \\r ->\n             tete r >>= \\y ->\n             depilerSafe r >>= \\r2 ->\n             Just (empiler y (empiler x r2))" }
+  ]},
+{ n: 6, titre: "Pour aller plus loin : dire pourquoi ça échoue",
+  intro: "<code>Nothing</code> signale un échec sans jamais l'expliquer. <code>Either</code> transporte la cause :",
+  code: "data Either a b = Left a | Right b",
+  note: "<code>Either</code> est déjà dans le Prelude : ne le redéclare pas.",
+  qs: [
+  { id: "6-1", sig: "teteE :: Pile a -> Either String a",
+    enonce: "Reprenez <code>tete</code> en remplaçant <code>Nothing</code> par un message d'erreur.",
+    types: ["Pile"], needs: [],
+    tests: [
+      ["teteE (Sommet 3 Vide)", "Right 3"],
+      ["teteE (Vide :: Pile Int)", "Left \"pile vide\"", "teteE Vide"]],
+    indice: "<code>Nothing</code> devient <code>Left \"pile vide\"</code>, <code>Just x</code> devient <code>Right x</code>.",
+    reponse: REF.teteE },
+  { id: "6-2", sig: "depilerE :: Pile a -> Either String (Pile a)",
+    enonce: "Même chose pour <code>depilerSafe</code>.",
+    types: ["Pile"], needs: [],
+    extraTests: true,
+    tests: [
+      ["depilerE (Sommet 3 (Sommet 4 Vide))", "Right (Sommet 4 Vide)"],
+      ["depilerE (Vide :: Pile Int)", "Left \"pile vide\"", "depilerE Vide"]],
+    indice: "Même transformation que pour <code>teteE</code>, appliquée à <code>depilerSafe</code>. Garde le message <code>\"pile vide\"</code>.",
+    reponse: REF.depilerE },
+  { id: "6-3", sig: "secondE :: Pile a -> Either String a",
+    enonce: "Reprenez la question 1 de l'exercice 5 avec vos deux nouvelles fonctions. <code>>>=</code> s'applique à <code>Either</code> exactement comme à <code>Maybe</code>.",
+    types: ["Pile"], needs: ["teteE", "depilerE"],
+    tests: [
+      ["secondE (Sommet 1 (Sommet 2 Vide))", "Right 2"],
+      ["secondE (Vide :: Pile Int)", "Left \"pile vide\"", "secondE Vide"]],
+    check: { must: [">>="], mustNot: ["case"], msg: "Utilise >>=, sans case." },
+    indice: "Recopie <code>second</code> et remplace juste les noms des fonctions.",
+    reponse: "secondE :: Pile a -> Either String a\nsecondE p = depilerE p >>= teteE" },
+  { id: "6-4", compileOnly: true,
+    enonce: "Le type <code>String</code> est un choix commode, mais pauvre : rien n'empêche deux messages d'erreur incohérents, et rien ne garantit que l'appelant les traite tous. Proposez un type <code>data ErreurPile = …</code> qui corrige ce défaut, et dites ce que le compilateur peut alors vérifier qu'il ne vérifiait pas.",
+    types: ["Pile"], needs: [],
+    indice: "Un constructeur par cause d'échec possible. Ensuite réécris <code>teteE</code> avec <code>Either ErreurPile a</code>. L'explication est à mettre en commentaire (<code>--</code>). Ici le test vérifie seulement que ça compile.",
+    reponse: "data ErreurPile = PileVide | PasAssezDElements Int\n  deriving (Show, Eq)\n\nteteE2 :: Pile a -> Either ErreurPile a\nteteE2 Vide = Left PileVide\nteteE2 (Sommet x p) = Right x\n\n-- Avec String, \"pile vide\" et \"Pile vide !\" passent sans souci : rien n'est vérifié.\n-- Avec ErreurPile, le compilateur vérifie que chaque erreur est une valeur\n-- prévue (une faute de frappe dans un constructeur ne compile pas), et\n-- (avec -Wincomplete-patterns) que l'appelant traite tous les cas d'erreur\n-- dans son case." }
+  ]},
+{ n: 7, titre: "Bonus : exos probables d'interro",
+  intro: "Exos <b>absents du PDF</b>, dans le style du TD : écrire un <code>data</code>, parcourir une <code>Pile</code>, produire et enchaîner des <code>Maybe</code> avec <code>>>=</code>, passer à <code>Either</code>, et lire des types. Les types <code>Pile</code> et <code>File</code> sont déjà déclarés dans les tests, sauf mention contraire.",
+  code: PRELUDE_TYPES.Pile,
+  qs: [
+  { id: "7-1", sig: "aire :: Forme -> Double", sous: "Écrire un data",
+    enonce: "Déclarez vous-même un type <code>Forme</code> avec deux constructeurs :<ul><li><code>Cercle</code>, qui contient un rayon (<code>Double</code>) ;</li><li><code>Rectangle</code>, qui contient une largeur et une hauteur (<code>Double</code>).</li></ul>Ajoutez <code>deriving (Show, Eq)</code>, puis écrivez <code>aire</code>. Utilisez <code>pi</code> pour le cercle.",
+    types: [], needs: [],
+    tests: [
+      ["aire (Rectangle 3 4)", "12.0"],
+      ["aire (Cercle 1)", "3.141592653589793"],
+      ["Cercle 2 == Cercle 2", "True"]],
+    indice: "<code>data Forme = ... | ...</code> : un constructeur par forme, suivi des types qu'il contient. Ensuite, une équation de <code>aire</code> par constructeur, avec du pattern matching : <code>aire (Cercle r) = ...</code>.",
+    reponse: "data Forme = Cercle Double | Rectangle Double Double\n  deriving (Show, Eq)\n\naire :: Forme -> Double\naire (Cercle r) = pi * r * r\naire (Rectangle l h) = l * h" },
+  { id: "7-2", sig: "taille :: Pile a -> Int",
+    enonce: "Écrivez la fonction qui compte le nombre d'éléments d'une pile, par récursion.",
+    types: ["Pile"], needs: [],
+    tests: [
+      ["taille (Sommet 1 (Sommet 2 (Sommet 3 Vide)))", "3"],
+      ["taille (Vide :: Pile Int)", "0", "taille Vide"]],
+    indice: "Comme <code>length</code> sur une liste : <code>Vide</code> donne 0, <code>Sommet x p</code> donne 1 + la taille de <code>p</code>.",
+    reponse: "taille :: Pile a -> Int\ntaille Vide = 0\ntaille (Sommet x p) = 1 + taille p" },
+  { id: "7-3", sig: "mapPile :: (a -> b) -> Pile a -> Pile b",
+    enonce: "Écrivez l'équivalent de <code>map</code> pour les piles : appliquer <code>f</code> à chaque élément, sans changer l'ordre.",
+    types: ["Pile"], needs: [],
+    tests: [
+      ["mapPile (\\x -> x * 2) (Sommet 1 (Sommet 2 Vide))", "Sommet 2 (Sommet 4 Vide)"],
+      ["mapPile show (Sommet 7 Vide)", "Sommet \"7\" Vide"],
+      ["mapPile (\\x -> x + 1) (Vide :: Pile Int)", "Vide", "mapPile (\\x -> x + 1) Vide"]],
+    indice: "Recopie la structure de <code>map'</code> : <code>Vide</code> reste <code>Vide</code>, et <code>Sommet x p</code> devient <code>Sommet (f x) (...)</code> avec la récursion sur <code>p</code>.",
+    reponse: "mapPile :: (a -> b) -> Pile a -> Pile b\nmapPile f Vide = Vide\nmapPile f (Sommet x p) = Sommet (f x) (mapPile f p)" },
+  { id: "7-4", sig: "divSafe :: Int -> Int -> Maybe Int",
+    enonce: "<code>div</code> plante quand on divise par 0. Écrivez une version sûre.",
+    types: [], needs: [],
+    tests: [
+      ["divSafe 10 2", "Just 5"],
+      ["divSafe 7 0", "Nothing"]],
+    indice: "Le seul cas dangereux : le 2e argument vaut 0. Tu peux le filtrer directement avec un motif <code>0</code>, ou avec un <code>if</code>.",
+    reponse: REF.divSafe },
+  { id: "7-5", sig: "calcul :: Int -> Int -> Int -> Maybe Int",
+    enonce: "<code>calcul a b c</code> calcule <code>(a div b) div c</code>, et échoue si l'une des deux divisions est impossible. Enchaînez deux <code>divSafe</code> avec <code>>>=</code>, sans <code>case</code>. <code>divSafe</code> est fourni dans les tests.",
+    types: [], needs: ["divSafe"],
+    tests: [
+      ["calcul 100 5 2", "Just 10"],
+      ["calcul 100 0 2", "Nothing"],
+      ["calcul 100 5 0", "Nothing"]],
+    check: { must: [">>="], mustNot: ["case"], msg: "Utilise >>=, sans case." },
+    indice: "<code>divSafe a b</code> donne un <code>Maybe Int</code>. Récupère le résultat avec <code>>>= \\x -></code>, puis divise <code>x</code> par <code>c</code>.",
+    reponse: "calcul :: Int -> Int -> Int -> Maybe Int\ncalcul a b c = divSafe a b >>= \\x -> divSafe x c" },
+  { id: "7-6", sig: "sommeDeux :: Pile Int -> Maybe Int",
+    enonce: "Retournez la somme des deux éléments du sommet, et échouez s'il y en a moins de deux. Utilisez <code>tete</code>, <code>depilerSafe</code> et <code>>>=</code> (fournis dans les tests), sans <code>case</code>.",
+    types: ["Pile"], needs: ["tete", "depilerSafe"],
+    tests: [
+      ["sommeDeux (Sommet 3 (Sommet 4 (Sommet 10 Vide)))", "Just 7"],
+      ["sommeDeux (Sommet 3 Vide)", "Nothing"],
+      ["sommeDeux Vide", "Nothing"]],
+    check: { must: [">>="], mustNot: ["case"], msg: "Utilise >>=, sans case." },
+    indice: "Même méthode que <code>echanger</code> : récupère <code>x</code> (le sommet), puis le reste <code>r</code>, puis <code>y</code> (sommet de <code>r</code>), et termine par <code>Just (x + y)</code>.",
+    reponse: "sommeDeux :: Pile Int -> Maybe Int\nsommeDeux p = tete p >>= \\x ->\n              depilerSafe p >>= \\r ->\n              tete r >>= \\y ->\n              Just (x + y)" },
+  { id: "7-7", sig: "versEither :: String -> Maybe a -> Either String a",
+    enonce: "Convertissez un <code>Maybe</code> en <code>Either</code> : <code>Nothing</code> devient <code>Left</code> avec le message donné, <code>Just x</code> devient <code>Right x</code>.",
+    types: [], needs: [],
+    tests: [
+      ["versEither \"rien\" (Just 3)", "Right 3"],
+      ["versEither \"rien\" (Nothing :: Maybe Int)", "Left \"rien\"", "versEither \"rien\" Nothing"]],
+    indice: "Deux équations, une par constructeur de <code>Maybe</code>. Le message est le 1er argument : nomme-le, par exemple <code>m</code>.",
+    reponse: "versEither :: String -> Maybe a -> Either String a\nversEither m Nothing = Left m\nversEither m (Just x) = Right x" },
+  { id: "7-8", theorie: true,
+    enonce: "Donnez le type de chaque expression (ou dites pourquoi elle ne compile pas) :<ol><li><code>Sommet 'a' Vide</code></li><li><code>Just (Sommet True Vide)</code></li><li><code>depilerSafe (Sommet 1 Vide) >>= tete</code> (avec des <code>Int</code>)</li><li><code>tete (Sommet 1 Vide) >>= depilerSafe</code></li><li><code>Right 3 :: Either String Int</code> : que vaut <code>Right 3 >>= \\x -> Left \"stop\"</code> ?</li></ol>",
+    indice: "Pour <code>>>=</code> sur <code>Maybe</code> : à gauche un <code>Maybe a</code>, à droite une fonction <code>a -> Maybe b</code>, résultat <code>Maybe b</code>. Vérifie que le <code>a</code> de gauche est bien ce que la fonction de droite attend.",
+    reponse: "1. Pile Char\n2. Maybe (Pile Bool)\n3. Maybe Int (ça vaut Nothing : la pile dépilée est vide)\n4. Ne compile pas : tete donne un Maybe Int, donc >>= passe un Int à depilerSafe, qui attend une Pile.\n5. Left \"stop\" : la lambda reçoit 3, l'ignore et renvoie Left \"stop\"." }
+  ]}
+];
+
+// ===== Génération du programme de test =====
+function escHs(s) { return s.replace(/\\/g, "\\\\").replace(/"/g, "\\\""); }
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function definit(code, nom) { return new RegExp("^" + escRe(nom) + "(\\s|$)", "m").test(code); }
+
+function construireProgramme(q, code) {
+  const lignes = code.split("\n");
+  const imports = lignes.filter(l => /^import\s/.test(l));
+  const corps = lignes.filter(l => !/^import\s/.test(l)).join("\n");
+  const out = [];
+  out.push("import qualified Control.Exception as ZE");
+  out.push("import Data.Maybe (fromMaybe)");
+  imports.forEach(l => out.push(l));
+  out.push("");
+  (q.types || []).forEach(t => {
+    if (!new RegExp("^data\\s+" + t + "\\b", "m").test(corps)) out.push(PRELUDE_TYPES[t]);
+  });
+  (q.needs || []).forEach(n => {
+    if (!definit(corps, n)) out.push("", "-- fourni (correction) :", REF[n]);
+  });
+  out.push("", "-- ===== ton code =====", corps, "", "-- ===== tests =====");
+  if (q.compileOnly) {
+    out.push("main :: IO ()", "main = putStrLn \"@@COMPILE\"");
+    return out.join("\n");
+  }
+  out.push(
+    "zzCheck :: Show t => String -> t -> String -> IO ()",
+    "zzCheck nom v attendu = do",
+    "  r <- ZE.try (ZE.evaluate (zzForce (show v))) :: IO (Either ZE.SomeException String)",
+    "  case r of",
+    "    Left e -> putStrLn (\"@@ERR ~~ \" ++ nom ++ \" ~~ \" ++ takeWhile (/= '\\n') (show e))",
+    "    Right s -> if s == attendu then putStrLn (\"@@OK ~~ \" ++ nom ++ \" ~~ \" ++ s) else putStrLn (\"@@KO ~~ \" ++ nom ++ \" ~~ \" ++ s)",
+    "",
+    "zzForce :: String -> String",
+    "zzForce s = if length s >= 0 then s else s",
+    "",
+    "main :: IO ()",
+    "main = do");
+  q.tests.forEach(t => {
+    const label = t[2] || t[0];
+    out.push("  zzCheck \"" + escHs(label) + "\" (" + t[0] + ") \"" + escHs(t[1]) + "\"");
+  });
+  return out.join("\n");
+}
+
+// Vérifs de style (indicatives, pas bloquantes)
+function verifsStyle(q, code) {
+  const c = q.check; if (!c) return [];
+  const sansCom = code.split("\n").map(l => l.replace(/--.*$/, "")).join("\n");
+  const pb = [];
+  (c.must || []).forEach(m => { if (!sansCom.includes(m)) pb.push(c.msg); });
+  (c.mustNot || []).forEach(m => { if (new RegExp("\\b" + escRe(m) + "\\b").test(sansCom)) pb.push(c.msg); });
+  if (c.noRec) {
+    const defs = sansCom.split("\n").filter(l => new RegExp("^" + c.noRec + "\\s[^:]").test(l));
+    if (defs.some(l => l.split("=").slice(1).join("=").includes(c.noRec))) pb.push(c.msg);
+  }
+  return [...new Set(pb)];
+}
+
+function analyserSortie(q, texte) {
+  if (q.compileOnly) return { compile: texte.includes("@@COMPILE"), res: [] };
+  const res = [];
+  texte.split(/\r?\n/).forEach(l => {
+    const m = l.trim().match(/^@@(OK|KO|ERR) ~~ (.*?) ~~ (.*)$/);
+    if (m) res.push({ st: m[1], nom: m[2], got: m[3] });
+  });
+  return { compile: res.length > 0, res };
+}
+
+if (typeof module !== "undefined") module.exports = { EXOS, REF, construireProgramme, verifsStyle, analyserSortie };
+
+// ===================== TD ARBRES =====================
+const R = String.raw;
+Object.assign(PRELUDE_TYPES, {
+  ArbreBinaire: "data ArbreBinaire a = Vide | Noeud a (ArbreBinaire a) (ArbreBinaire a) deriving Show",
+  Op: "data Op = MULT | DIV | PLUS | MOINS deriving (Show, Read)",
+  Expression: "data Expression = Feuille Float | Noeud Op Expression Expression deriving (Show, Read)"
+});
+Object.assign(REF, {
+  arbre: R`arbre :: ArbreBinaire String
+arbre = Noeud "racine"
+    (Noeud "a"
+        (Noeud "c"
+            (Noeud "g"
+                (Noeud "j" Vide Vide)
+                Vide)
+            (Noeud "h" Vide Vide))
+        (Noeud "d" Vide Vide))
+    (Noeud "b"
+        (Noeud "e" Vide Vide)
+        (Noeud "f"
+            (Noeud "i" Vide Vide)
+            Vide))`,
+  hauteur: R`hauteur :: ArbreBinaire a -> Int
+hauteur Vide = 0
+hauteur (Noeud v g d) = 1 + max (hauteur g) (hauteur d)`,
+  pliageArbre: R`pliageArbre :: (a -> b -> b -> b) -> ArbreBinaire a -> b -> b
+pliageArbre f Vide base = base
+pliageArbre f (Noeud v g d) base = f v (pliageArbre f g base) (pliageArbre f d base)`,
+  compterVides: R`compterVides :: ArbreBinaire a -> Int
+compterVides t = pliageArbre (\_ g d -> g + d) t 1`,
+  longueurTotale: R`longueurTotale :: ArbreBinaire String -> Int
+longueurTotale t = pliageArbre (\v g d -> length v + g + d) t 0`,
+  defile: R`defile :: File a -> Maybe (a, File a)
+defile FileVide = Nothing
+defile (Tete x f) = Just (x, f)`,
+  ajouterValeur: R`ajouterValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a
+ajouterValeur Vide x = Noeud x Vide Vide
+ajouterValeur (Noeud v g d) x = if x < v then Noeud v (ajouterValeur g x) d
+                                else if x > v then Noeud v g (ajouterValeur d x)
+                                else Noeud v g d`,
+  extraireMax: R`extraireMax :: ArbreBinaire a -> (a, ArbreBinaire a)
+extraireMax (Noeud v g Vide) = (v, g)
+extraireMax (Noeud v g d) = case extraireMax d of
+  (m, d2) -> (m, Noeud v g d2)`,
+  supprimerRacine: R`supprimerRacine :: ArbreBinaire a -> ArbreBinaire a
+supprimerRacine Vide = Vide
+supprimerRacine (Noeud v Vide d) = d
+supprimerRacine (Noeud v g Vide) = g
+supprimerRacine (Noeud v g d) = case extraireMax g of
+  (m, g2) -> Noeud m g2 d`
+});
+
+const A = ["ArbreBinaire"], AX = ["arbre"];
+const EXOS_ARBRES = [
+{ n: 1, titre: "Définir le type des arbres binaires", arbreEx: true,
+  intro: "Toute la suite du TD repose sur ce type : prends le temps de bien l'écrire.",
+  qs: [
+  { id: "a1-1", sig: "data ArbreBinaire a = ...",
+    enonce: "Définissez un type polymorphe <code>ArbreBinaire a</code> qui possède exactement deux constructeurs :<ul><li><code>Vide</code>, qui représente l'arbre vide ;</li><li><code>Noeud</code>, qui prend dans cet ordre une valeur de type <code>a</code>, le sous-arbre gauche et le sous-arbre droit.</li></ul>Ajoutez <code>deriving Show</code> à la déclaration : sans elle, GHCi ne sait pas afficher un arbre, et les tests des exercices 7 et 9 ont besoin de le faire. Votre type est correct si la définition de <code>arbre</code> donnée plus haut compile sans erreur.",
+    types: [], needs: AX, init: "data ArbreBinaire a = \n",
+    tests: [
+      ["Noeud 1 Vide (Noeud 2 Vide Vide)", "Noeud 1 Vide (Noeud 2 Vide Vide)"],
+      ["(Vide :: ArbreBinaire Int)", "Vide", "Vide"],
+      ["(case arbre of { Noeud v g d -> v ; Vide -> \"\" })", "\"racine\"", "la racine de arbre"]],
+    indice: "Même schéma que <code>data Pile a = Vide | Sommet a (Pile a)</code>, mais un <code>Noeud</code> a <strong>deux</strong> sous-arbres au lieu d'une seule suite. Chaque sous-arbre est lui-même un <code>(ArbreBinaire a)</code>, entre parenthèses.",
+    reponse: "data ArbreBinaire a = Vide | Noeud a (ArbreBinaire a) (ArbreBinaire a) deriving Show" }
+  ]},
+{ n: 2, titre: "Hauteur d'un arbre", arbreEx: true,
+  intro: "Le cours définit la hauteur en comptant les arêtes du chemin, pas ses nœuds : c'est une unité de moins. On retient ici la convention qui donne <code>hauteur Vide == 0</code>. Sur <code>arbre</code>, le plus long chemin est racine, a, c, g, j.",
+  qs: [
+  { id: "a2-1", sig: "hauteur :: ArbreBinaire a -> Int",
+    enonce: "Écrivez <code>hauteur</code>, qui retourne le nombre de nœuds du plus long chemin qui descend de la racine. L'arbre vide a une hauteur de 0, un arbre réduit à un seul nœud une hauteur de 1.",
+    types: A, needs: AX,
+    extraTests: true, tests: [["hauteur arbre", "5"], ["hauteur (Noeud 1 Vide Vide)", "1"], ["hauteur Vide", "0"], ["hauteur (Noeud 1 Vide (Noeud 2 Vide Vide))", "2"]],
+    indice: "Un nœud compte pour 1, plus la hauteur du <em>plus haut</em> de ses deux sous-arbres. La fonction <code>max a b</code> te donne le plus grand des deux.",
+    reponse: REF.hauteur }
+  ]},
+{ n: 3, titre: "Nombre de nœuds", arbreEx: true,
+  intro: "L'arbre <code>Vide</code> ne compte pas : il ne porte aucune valeur.",
+  qs: [
+  { id: "a3-1", sig: "nbNoeuds :: ArbreBinaire a -> Int",
+    enonce: "Écrivez <code>nbNoeuds</code>, qui retourne le nombre de <code>Noeud</code> d'un arbre.",
+    types: A, needs: AX,
+    tests: [["nbNoeuds arbre", "11"], ["nbNoeuds Vide", "0"]],
+    indice: "Comme la longueur d'une liste, mais avec deux appels récursifs : un nœud vaut 1, plus les nœuds de gauche, plus ceux de droite.",
+    reponse: "nbNoeuds :: ArbreBinaire a -> Int\nnbNoeuds Vide = 0\nnbNoeuds (Noeud v g d) = 1 + nbNoeuds g + nbNoeuds d" }
+  ]},
+{ n: 4, titre: "Tester si un arbre est complet", arbreEx: true,
+  intro: "Un arbre est complet si, en chacun de ses nœuds, le sous-arbre gauche et le sous-arbre droit ont la même hauteur. L'arbre vide est complet. <code>arbre</code> n'est pas complet : à la racine déjà, le sous-arbre gauche a une hauteur de 4 et le sous-arbre droit une hauteur de 3.",
+  qs: [
+  { id: "a4-1", sig: "estComplet :: ArbreBinaire a -> Bool",
+    enonce: "Écrivez <code>estComplet</code>. Vous pouvez appeler <code>hauteur</code>, écrite à l'exercice 2 (elle est fournie dans les tests).",
+    types: A, needs: ["arbre", "hauteur"],
+    tests: [
+      ["estComplet arbre", "False"],
+      ["estComplet (Noeud \"a\" (Noeud \"b\" Vide Vide) (Noeud \"c\" Vide Vide))", "True"],
+      ["estComplet Vide", "True"]],
+    indice: "Trois conditions doivent être vraies en même temps (<code>&amp;&amp;</code>) : même hauteur à gauche et à droite, <em>et</em> le sous-arbre gauche est complet, <em>et</em> le droit aussi.",
+    reponse: "estComplet :: ArbreBinaire a -> Bool\nestComplet Vide = True\nestComplet (Noeud v g d) = hauteur g == hauteur d && estComplet g && estComplet d" }
+  ]},
+{ n: 5, titre: "Factoriser par un pliage", arbreEx: true,
+  intro: "<code>hauteur</code>, <code>nbNoeuds</code> et <code>estComplet</code> ont la même structure : une valeur pour <code>Vide</code>, et pour un <code>Noeud</code>, une combinaison de la valeur du nœud et des résultats obtenus sur ses deux sous-arbres. Un pliage d'arbre capture ce schéma une fois pour toutes, comme <code>foldr</code> le fait pour les listes. Dans les questions 2 à 6, <code>pliageArbre</code> est fourni dans les tests.",
+  qs: [
+  { id: "a5-1", sig: "pliageArbre :: (a -> b -> b -> b) -> ArbreBinaire a -> b -> b",
+    enonce: "<code>pliageArbre f t base</code> se calcule ainsi :<ul><li>si <code>t</code> est <code>Vide</code>, le résultat est <code>base</code> ;</li><li>si <code>t</code> est <code>Noeud v g d</code>, le résultat est <code>f v rg rd</code>, où <code>rg</code> et <code>rd</code> sont les résultats du pliage de <code>g</code> et de <code>d</code>.</li></ul>Plier un arbre revient donc à remplacer chaque <code>Noeud</code> par <code>f</code> et chaque <code>Vide</code> par <code>base</code>. Les deux fonctions de test du PDF, <code>compterVides</code> et <code>longueurTotale</code>, sont ajoutées automatiquement.",
+    types: A, needs: ["arbre", "compterVides", "longueurTotale"],
+    tests: [["compterVides Vide", "1"], ["compterVides arbre", "12"], ["longueurTotale arbre", "16"]],
+    indice: "Deux équations. Dans le cas <code>Noeud v g d</code>, appelle <code>pliageArbre f g base</code> pour obtenir <code>rg</code>, pareil pour <code>d</code>, puis donne <code>v</code>, <code>rg</code> et <code>rd</code> à <code>f</code>.",
+    reponse: REF.pliageArbre },
+  { id: "a5-2", sig: "hauteur :: ArbreBinaire a -> Int",
+    enonce: "Réécrivez <code>hauteur</code> en une ligne, par un appel à <code>pliageArbre</code> et sans récursion.",
+    types: A, needs: ["arbre", "pliageArbre"],
+    extraTests: true, tests: [["hauteur arbre", "5"], ["hauteur (Noeud 1 Vide Vide)", "1"], ["hauteur Vide", "0"], ["hauteur (Noeud 1 Vide (Noeud 2 Vide Vide))", "2"]],
+    check: { must: ["pliageArbre"], noRec: "hauteur", msg: "Utilise pliageArbre, sans que hauteur s'appelle elle-même." },
+    indice: "Dans la lambda <code>\\v g d -> ...</code>, <code>g</code> et <code>d</code> sont <em>déjà</em> les hauteurs des sous-arbres (des <code>Int</code>), pas des arbres. La base est la hauteur de <code>Vide</code>.",
+    reponse: R`hauteur :: ArbreBinaire a -> Int
+hauteur t = pliageArbre (\v g d -> 1 + max g d) t 0` },
+  { id: "a5-3", sig: "nbNoeuds :: ArbreBinaire a -> Int",
+    enonce: "Réécrivez de même <code>nbNoeuds</code>.",
+    types: A, needs: ["arbre", "pliageArbre"],
+    tests: [["nbNoeuds arbre", "11"], ["nbNoeuds Vide", "0"]],
+    check: { must: ["pliageArbre"], noRec: "nbNoeuds", msg: "Utilise pliageArbre, sans récursion." },
+    indice: "Même forme que <code>hauteur</code> : seule la combinaison change.",
+    reponse: R`nbNoeuds :: ArbreBinaire a -> Int
+nbNoeuds t = pliageArbre (\v g d -> 1 + g + d) t 0` },
+  { id: "a5-4", sig: "estComplet :: ArbreBinaire a -> Bool",
+    enonce: "Réécrivez <code>estComplet</code> par un appel à <code>pliageArbre</code>, sans appeler <code>hauteur</code> ni aucune autre fonction récursive.<p class=\"rappel\">Un booléen seul ne suffit pas : pour savoir si un nœud est complet, il faut connaître la hauteur de ses deux sous-arbres. Pliez donc l'arbre vers un couple <code>(Int, Bool)</code> qui porte à la fois la hauteur et la complétude. La base, pour <code>Vide</code>, est <code>(0, True)</code> ; la fonction de combinaison reçoit la valeur du nœud (inutile ici), puis le couple de gauche et celui de droite, et calcule le couple du nœud ; <code>estComplet</code> retourne la seconde composante.</p>",
+    types: A, needs: ["arbre", "pliageArbre"],
+    tests: [
+      ["estComplet arbre", "False"],
+      ["estComplet (Noeud \"a\" (Noeud \"b\" Vide Vide) (Noeud \"c\" Vide Vide))", "True"],
+      ["estComplet Vide", "True"]],
+    check: { must: ["pliageArbre"], mustNot: ["hauteur"], noRec: "estComplet", msg: "Utilise pliageArbre, sans hauteur ni récursion." },
+    indice: "<code>fst</code> et <code>snd</code> donnent les deux morceaux d'un couple. Dans la lambda, <code>g</code> est le couple de gauche : <code>fst g</code> sa hauteur, <code>snd g</code> s'il est complet. Le nouveau couple : <code>(1 + max ..., ... &amp;&amp; ... &amp;&amp; ...)</code>. Termine par <code>snd (pliageArbre ...)</code>.",
+    reponse: R`estComplet :: ArbreBinaire a -> Bool
+estComplet t = snd (pliageArbre (\v g d -> (1 + max (fst g) (fst d), snd g && snd d && fst g == fst d)) t (0, True))` },
+  { id: "a5-5", sig: "somme :: ArbreBinaire Int -> Int",
+    enonce: "Les trois fonctions précédentes ignorent la valeur du nœud. Écrivez <code>somme</code>, qui additionne toutes les valeurs d'un arbre d'entiers, par un appel à <code>pliageArbre</code> et sans récursion.",
+    types: A, needs: ["pliageArbre"],
+    tests: [["somme (Noeud 5 (Noeud 3 Vide Vide) (Noeud 8 (Noeud 7 Vide Vide) Vide))", "23"], ["somme Vide", "0"]],
+    check: { must: ["pliageArbre"], noRec: "somme", msg: "Utilise pliageArbre, sans récursion." },
+    indice: "Cette fois, <code>v</code> sert : c'est la valeur du nœud à ajouter aux sommes de gauche et de droite.",
+    reponse: R`somme :: ArbreBinaire Int -> Int
+somme t = pliageArbre (\v g d -> v + g + d) t 0` },
+  { id: "a5-6", sig: "maximumArbre :: ArbreBinaire Int -> Maybe Int",
+    enonce: "Écrivez <code>maximumArbre</code>, qui retourne la plus grande valeur d'un arbre d'entiers, ou <code>Nothing</code> si l'arbre est vide. L'arbre n'est pas supposé être un ABR. Utilisez <code>pliageArbre</code> : la base est <code>Nothing</code>, et la fonction de combinaison compare la valeur du nœud aux maximums, éventuellement absents, de ses deux sous-arbres.",
+    types: A, needs: ["pliageArbre"],
+    tests: [["maximumArbre (Noeud 5 (Noeud 9 Vide Vide) (Noeud 8 (Noeud 7 Vide Vide) Vide))", "Just 9"], ["maximumArbre Vide", "Nothing"]],
+    check: { must: ["pliageArbre"], msg: "Utilise pliageArbre." },
+    indice: "Ici <code>g</code> et <code>d</code> sont des <code>Maybe Int</code>. Écris une petite fonction auxiliaire <code>plusGrand :: Int -> Maybe Int -> Int</code> (deux équations : <code>Nothing</code> et <code>Just m</code>), puis compare <code>v</code> à <code>g</code>, et le résultat à <code>d</code>. N'oublie pas le <code>Just</code> autour du résultat.",
+    reponse: R`plusGrand :: Int -> Maybe Int -> Int
+plusGrand v Nothing = v
+plusGrand v (Just m) = max v m
+
+maximumArbre :: ArbreBinaire Int -> Maybe Int
+maximumArbre t = pliageArbre (\v g d -> Just (plusGrand (plusGrand v g) d)) t Nothing` }
+  ]},
+{ n: 6, titre: "Parcours d'un arbre", arbreEx: true,
+  intro: "Un parcours retourne la liste des valeurs d'un arbre. Les parcours en profondeur se distinguent par le moment où ils placent la valeur du nœud par rapport à ses deux sous-arbres.",
+  qs: [
+  { id: "a6-1", sig: "parcoursInfixe :: ArbreBinaire a -> [a]",
+    enonce: "Écrivez <code>parcoursInfixe</code>, qui range pour chaque nœud le sous-arbre gauche, puis la valeur du nœud, puis le sous-arbre droit.",
+    types: A, needs: AX,
+    tests: [["parcoursInfixe arbre", '["j","g","c","h","a","d","racine","e","b","i","f"]']],
+    indice: "Pour un nœud : la liste de gauche <code>++</code> <code>[v]</code> <code>++</code> la liste de droite. <code>[v]</code> est une liste d'un seul élément.",
+    reponse: "parcoursInfixe :: ArbreBinaire a -> [a]\nparcoursInfixe Vide = []\nparcoursInfixe (Noeud v g d) = parcoursInfixe g ++ [v] ++ parcoursInfixe d" },
+  { id: "a6-2", sig: "parcoursPrefixe :: ArbreBinaire a -> [a]",
+    enonce: "Écrivez <code>parcoursPrefixe</code> : la valeur du nœud, puis le sous-arbre gauche, puis le sous-arbre droit.",
+    types: A, needs: AX,
+    tests: [["parcoursPrefixe arbre", '["racine","a","c","g","j","h","d","b","e","f","i"]']],
+    indice: "Même chose que l'infixe, seule la place de <code>[v]</code> change.",
+    reponse: "parcoursPrefixe :: ArbreBinaire a -> [a]\nparcoursPrefixe Vide = []\nparcoursPrefixe (Noeud v g d) = [v] ++ parcoursPrefixe g ++ parcoursPrefixe d" },
+  { id: "a6-3", sig: "parcoursPostfixe :: ArbreBinaire a -> [a]",
+    enonce: "Écrivez <code>parcoursPostfixe</code> : le sous-arbre gauche, puis le sous-arbre droit, puis la valeur du nœud.",
+    types: A, needs: AX,
+    tests: [["parcoursPostfixe arbre", '["j","g","h","c","d","a","e","i","f","b","racine"]']],
+    indice: "Cette fois <code>[v]</code> va à la fin.",
+    reponse: "parcoursPostfixe :: ArbreBinaire a -> [a]\nparcoursPostfixe Vide = []\nparcoursPostfixe (Noeud v g d) = parcoursPostfixe g ++ parcoursPostfixe d ++ [v]" },
+  { id: "a6-4", sig: "parcoursLargeur :: ArbreBinaire a -> [a]",
+    enonce: "Écrivez <code>parcoursLargeur</code>, qui range les valeurs niveau par niveau en partant de la racine, et de gauche à droite à l'intérieur d'un même niveau. Utilisez la file du PDF (déjà ajoutée dans les tests) :",
+    code: "data File a = FileVide | Tete a (File a)\n\n-- ajoute un élément en queue de file ; parcourt toute la file\nenfiler :: a -> File a -> File a\nenfiler x FileVide = Tete x FileVide\nenfiler x (Tete y f) = Tete y (enfiler x f)\n\n-- retire l'élément de tête, et rend aussi la file restante\ndefile :: File a -> Maybe (a, File a)\ndefile FileVide = Nothing\ndefile (Tete x f) = Just (x, f)",
+    types: ["ArbreBinaire", "File"], needs: ["arbre", "enfiler", "defile"],
+    tests: [["parcoursLargeur arbre", '["racine","a","b","c","d","e","f","g","h","i","j"]']],
+    indice: "La file contient des <strong>arbres</strong> à visiter. Écris une auxiliaire <code>largeurFile :: File (ArbreBinaire a) -> [a]</code> : défile un arbre ; si la file est vide, c'est fini ; si c'est <code>Vide</code>, continue avec le reste ; si c'est <code>Noeud v g d</code>, renvoie <code>v :</code> la suite, après avoir enfilé <code>g</code> puis <code>d</code>. Au départ, la file contient seulement l'arbre entier.",
+    reponse: R`parcoursLargeur :: ArbreBinaire a -> [a]
+parcoursLargeur t = largeurFile (enfiler t FileVide)
+
+largeurFile :: File (ArbreBinaire a) -> [a]
+largeurFile f = case defile f of
+  Nothing -> []
+  Just (Vide, reste) -> largeurFile reste
+  Just (Noeud v g d, reste) -> v : largeurFile (enfiler d (enfiler g reste))` },
+  { id: "a6-5", sig: "infixe', prefixe', postfixe' :: ArbreBinaire a -> [a]", explique: true,
+    enonce: "Réécrivez <code>parcoursInfixe</code>, <code>parcoursPrefixe</code> et <code>parcoursPostfixe</code> en une ligne chacune, par un appel à <code>pliageArbre</code> et sans récursion. Nommez-les <code>infixe'</code>, <code>prefixe'</code> et <code>postfixe'</code>. Peut-on écrire <code>parcoursLargeur</code> de la même façon, en pliant l'arbre directement vers la liste de ses valeurs ? Justifiez en une ou deux phrases (en commentaire <code>--</code>).",
+    types: A, needs: ["arbre", "pliageArbre"], init: "infixe' :: ArbreBinaire a -> [a]\n\nprefixe' :: ArbreBinaire a -> [a]\n\npostfixe' :: ArbreBinaire a -> [a]\n",
+    tests: [
+      ["infixe' arbre", '["j","g","c","h","a","d","racine","e","b","i","f"]'],
+      ["prefixe' arbre", '["racine","a","c","g","j","h","d","b","e","f","i"]'],
+      ["postfixe' arbre", '["j","g","h","c","d","a","e","i","f","b","racine"]']],
+    check: { must: ["pliageArbre"], msg: "Utilise pliageArbre." },
+    indice: "La base est <code>[]</code>. Dans la lambda, <code>g</code> et <code>d</code> sont déjà les listes des sous-arbres : recopie juste la combinaison de chaque parcours récursif.",
+    reponse: R`infixe' :: ArbreBinaire a -> [a]
+infixe' t = pliageArbre (\v g d -> g ++ [v] ++ d) t []
+
+prefixe' :: ArbreBinaire a -> [a]
+prefixe' t = pliageArbre (\v g d -> [v] ++ g ++ d) t []
+
+postfixe' :: ArbreBinaire a -> [a]
+postfixe' t = pliageArbre (\v g d -> g ++ d ++ [v]) t []
+
+-- parcoursLargeur : non. Le pliage reçoit la liste complète de gauche et la
+-- liste complète de droite, déjà aplaties : on ne sait plus à quel niveau
+-- était chaque valeur, donc on ne peut pas entremêler les niveaux des deux
+-- sous-arbres. Le parcours en largeur a besoin d'une file.` }
+  ]},
+{ n: 7, titre: "Insérer dans un arbre binaire de recherche",
+  intro: "Un arbre binaire de recherche (ABR) est un arbre binaire dont chaque nœud de valeur <code>v</code> vérifie : toutes les valeurs de son sous-arbre gauche sont strictement inférieures à <code>v</code>, toutes celles de son sous-arbre droit strictement supérieures. Un ABR ne contient donc jamais deux fois la même valeur.",
+  qs: [
+  { id: "a7-1", sig: "ajouterValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a",
+    enonce: "<code>ajouterValeur t x</code> retourne l'ABR <code>t</code> dans lequel <code>x</code> a été inséré, à la place où l'invariant l'attend. Si <code>x</code> est déjà présent, <code>t</code> est retourné inchangé.",
+    types: A, needs: [],
+    tests: [
+      ["ajouterValeur Vide 5", "Noeud 5 Vide Vide"],
+      ["ajouterValeur (Noeud 10 Vide Vide) 5", "Noeud 10 (Noeud 5 Vide Vide) Vide"],
+      ["ajouterValeur (Noeud 10 (Noeud 5 Vide Vide) Vide) 2", "Noeud 10 (Noeud 5 (Noeud 2 Vide Vide) Vide) Vide"],
+      ["ajouterValeur (Noeud 10 Vide Vide) 10", "Noeud 10 Vide Vide"]],
+    indice: "Dans <code>Vide</code>, on crée une feuille <code>Noeud x Vide Vide</code>. Dans un nœud : si <code>x &lt; v</code>, on reconstruit le nœud avec <code>x</code> ajouté à gauche ; si <code>x &gt; v</code>, à droite ; sinon on rend le nœud tel quel.",
+    reponse: REF.ajouterValeur },
+  { id: "a7-2", sig: "ajouterTout :: Ord a => ArbreBinaire a -> [a] -> ArbreBinaire a",
+    enonce: "Écrivez <code>ajouterTout</code>, qui insère dans l'ABR toutes les valeurs de la liste, dans l'ordre de la liste. Appelez <code>ajouterValeur</code> (fournie dans les tests) et écrivez la récursion vous-même.",
+    types: A, needs: ["ajouterValeur"],
+    tests: [
+      ["ajouterTout Vide [18,24,1,5,17,42]", "Noeud 18 (Noeud 1 Vide (Noeud 5 Vide (Noeud 17 Vide Vide))) (Noeud 24 Vide (Noeud 42 Vide Vide))"],
+      ["ajouterTout (Noeud 10 Vide Vide) []", "Noeud 10 Vide Vide"]],
+    indice: "Même idée que <code>empilerTout</code> au TD 3 : ajoute <code>x</code> à l'arbre, puis rappelle la fonction sur <code>xs</code> avec ce nouvel arbre.",
+    reponse: "ajouterTout :: Ord a => ArbreBinaire a -> [a] -> ArbreBinaire a\najouterTout t [] = t\najouterTout t (x:xs) = ajouterTout (ajouterValeur t x) xs" },
+  { id: "a7-3", sig: "ajouterTout' :: Ord a => ArbreBinaire a -> [a] -> ArbreBinaire a",
+    enonce: "Réécrivez la même fonction, avec <code>foldl</code> et sans récursion explicite.",
+    types: A, needs: ["ajouterValeur"],
+    tests: [["ajouterTout' Vide [18,24,1,5,17,42]", "Noeud 18 (Noeud 1 Vide (Noeud 5 Vide (Noeud 17 Vide Vide))) (Noeud 24 Vide (Noeud 42 Vide Vide))"]],
+    check: { must: ["foldl"], noRec: "ajouterTout'", msg: "Utilise foldl, sans récursion." },
+    indice: "La fonction donnée à <code>foldl</code> prend l'accumulateur (l'arbre) puis l'élément. Regarde l'ordre des arguments de <code>ajouterValeur</code> : c'est déjà le bon.",
+    reponse: "ajouterTout' :: Ord a => ArbreBinaire a -> [a] -> ArbreBinaire a\najouterTout' t xs = foldl ajouterValeur t xs" }
+  ]},
+{ n: 8, titre: "Rechercher une valeur dans un ABR",
+  intro: "La fonction doit tirer parti de l'invariant : à chaque nœud, elle ne descend que dans un seul des deux sous-arbres.",
+  qs: [
+  { id: "a8-1", sig: "rechercherValeur :: Ord a => ArbreBinaire a -> a -> Bool",
+    enonce: "Écrivez <code>rechercherValeur</code>, qui indique si une valeur est présente dans un ABR.<ul><li>Dans l'arbre vide, la valeur est absente.</li><li>Si la valeur du nœud est celle cherchée, elle est présente.</li><li>Si la valeur cherchée est plus petite que celle du nœud, cherchez dans le sous-arbre gauche.</li><li>Sinon, cherchez dans le sous-arbre droit.</li></ul>",
+    types: A, needs: [],
+    tests: [
+      ["rechercherValeur (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)) 15", "True"],
+      ["rechercherValeur (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)) 8", "False"],
+      ["rechercherValeur Vide 3", "False"]],
+    indice: "Les quatre points de l'énoncé sont exactement tes cas : une équation pour <code>Vide</code>, puis un <code>if ... then ... else if ...</code> pour le nœud.",
+    reponse: "rechercherValeur :: Ord a => ArbreBinaire a -> a -> Bool\nrechercherValeur Vide x = False\nrechercherValeur (Noeud v g d) x = if x == v then True\n                                   else if x < v then rechercherValeur g x\n                                   else rechercherValeur d x" }
+  ]},
+{ n: 9, titre: "Supprimer une valeur d'un ABR",
+  intro: "Supprimer un nœud qui a deux sous-arbres laisse un trou qu'il faut combler sans casser l'invariant. On le comble avec le prédécesseur du nœud, c'est-à-dire la plus grande valeur de son sous-arbre gauche : elle est plus grande que tout ce qui reste à gauche, et plus petite que tout ce qui est à droite. Les trois questions construisent la suppression étape par étape.",
+  qs: [
+  { id: "a9-1", sig: "extraireMax :: ArbreBinaire a -> (a, ArbreBinaire a)",
+    enonce: "Écrivez <code>extraireMax</code>, qui retourne la plus grande valeur d'un ABR et l'arbre privé de cette valeur. L'arbre reçu n'est jamais vide : le cas <code>Vide</code> n'est pas à traiter. La plus grande valeur est celle du nœud situé le plus à droite :<ul><li>si le sous-arbre droit du nœud est <code>Vide</code>, le maximum est la valeur du nœud, et l'arbre restant est son sous-arbre gauche ;</li><li>sinon, extrayez le maximum du sous-arbre droit, puis reconstruisez le nœud avec le sous-arbre droit privé de ce maximum.</li></ul>",
+    types: A, needs: [],
+    tests: [
+      ["extraireMax (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide))", "(15,Noeud 10 (Noeud 5 Vide Vide) Vide)"],
+      ["extraireMax (Noeud 10 (Noeud 5 Vide Vide) Vide)", "(10,Noeud 5 Vide Vide)"]],
+    indice: "Premier motif : <code>(Noeud v g Vide)</code>, on renvoie le couple <code>(v, g)</code>. Deuxième : <code>(Noeud v g d)</code>, tu fais <code>case extraireMax d of (m, d2) -> ...</code> et tu reconstruis le nœud avec <code>d2</code> à droite.",
+    reponse: REF.extraireMax },
+  { id: "a9-2", sig: "supprimerRacine :: ArbreBinaire a -> ArbreBinaire a",
+    enonce: "Écrivez <code>supprimerRacine</code>, qui retire la valeur située à la racine et retourne un ABR. Quatre cas :<ul><li>l'arbre est vide : il reste vide ;</li><li>le sous-arbre gauche est vide : le résultat est le sous-arbre droit ;</li><li>le sous-arbre droit est vide : le résultat est le sous-arbre gauche ;</li><li>les deux sous-arbres sont non vides : extrayez le maximum <code>m</code> du sous-arbre gauche avec <code>extraireMax</code> (fournie dans les tests), et placez <code>m</code> à la racine, au-dessus de ce qui reste du sous-arbre gauche et du sous-arbre droit inchangé.</li></ul>",
+    types: A, needs: ["extraireMax"],
+    tests: [
+      ["supprimerRacine (Noeud 7 Vide Vide)", "Vide"],
+      ["supprimerRacine (Noeud 10 Vide (Noeud 15 Vide Vide))", "Noeud 15 Vide Vide"],
+      ["supprimerRacine (Noeud 10 (Noeud 5 Vide (Noeud 8 Vide Vide)) (Noeud 15 Vide Vide))", "Noeud 8 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)"]],
+    indice: "Quatre équations, dans l'ordre de l'énoncé. Les motifs peuvent contenir <code>Vide</code> directement : <code>(Noeud v Vide d)</code>. L'ordre compte : Haskell essaie les équations de haut en bas.",
+    reponse: REF.supprimerRacine },
+  { id: "a9-3", sig: "supprimerValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a",
+    enonce: "<code>supprimerValeur t x</code> retourne l'ABR <code>t</code> privé de <code>x</code>, ou <code>t</code> inchangé si <code>x</code> n'y figure pas. En un nœud de valeur <code>v</code> :<ul><li>si <code>x &lt; v</code>, supprimez <code>x</code> dans le sous-arbre gauche ;</li><li>si <code>x &gt; v</code>, supprimez <code>x</code> dans le sous-arbre droit ;</li><li>si <code>x == v</code>, c'est ce nœud qu'il faut retirer : appliquez-lui <code>supprimerRacine</code> (fournie).</li></ul>",
+    types: A, needs: ["extraireMax", "supprimerRacine"],
+    tests: [
+      ["supprimerValeur Vide 42", "Vide"],
+      ["supprimerValeur (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)) 5", "Noeud 10 Vide (Noeud 15 Vide Vide)"],
+      ["supprimerValeur (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)) 7", "Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)"]],
+    indice: "Même squelette que <code>ajouterValeur</code> : on reconstruit le nœud en descendant d'un seul côté. Le cas « trouvé » appelle <code>supprimerRacine (Noeud v g d)</code>.",
+    reponse: "supprimerValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a\nsupprimerValeur Vide x = Vide\nsupprimerValeur (Noeud v g d) x = if x < v then Noeud v (supprimerValeur g x) d\n                                  else if x > v then Noeud v g (supprimerValeur d x)\n                                  else supprimerRacine (Noeud v g d)" }
+  ]},
+{ n: 10, titre: "Expressions arithmétiques", exprEx: true,
+  intro: "Une expression arithmétique est un arbre : les feuilles portent des nombres, les nœuds des opérateurs binaires. L'expression (3×2+(7−3))/5 se représente avec les types ci-dessous (déjà déclarés dans les tests). Il n'y a pas d'expression vide, donc pas de constructeur <code>Vide</code>. Cet exercice est testé à part : le constructeur <code>Noeud</code> est déjà pris par <code>ArbreBinaire</code>, et deux types ne peuvent pas partager un nom de constructeur dans le même fichier.",
+  code: "data Op = MULT | DIV | PLUS | MOINS deriving (Show, Read)\ndata Expression = Feuille Float | Noeud Op Expression Expression deriving (Show, Read)",
+  qs: [
+  { id: "a10-1", sig: "afficherExp :: Expression -> String",
+    enonce: "Écrivez <code>afficherExp</code>, qui écrit l'expression sous sa forme habituelle, l'opérateur entre ses deux opérandes. Le format est imposé :<ul><li>chaque opération est entourée de parenthèses, même quand elles ne sont pas nécessaires ;</li><li>aucune espace n'est insérée ;</li><li>un nombre s'écrit comme l'affiche <code>show</code> : <code>3.0</code> et non <code>3</code> ;</li><li>les opérateurs s'écrivent <code>*</code>, <code>/</code>, <code>+</code> et <code>-</code>.</li></ul>Une fonction auxiliaire <code>afficherOp :: Op -> String</code> vous simplifiera la tâche.",
+    types: ["Op", "Expression"], needs: [],
+    tests: [
+      ["afficherExp (Noeud DIV (Noeud PLUS (Noeud MULT (Feuille 3) (Feuille 2)) (Noeud MOINS (Feuille 7) (Feuille 3))) (Feuille 5))", "\"(((3.0*2.0)+(7.0-3.0))/5.0)\"", "afficherExp (l'expression du dessin)"],
+      ["afficherExp (Feuille 3)", "\"3.0\""]],
+    indice: "<code>afficherOp</code> : une équation par opérateur. <code>afficherExp</code> : pour une <code>Feuille x</code>, <code>show x</code> ; pour un <code>Noeud op g d</code>, colle avec <code>++</code> : <code>\"(\"</code>, l'affichage de <code>g</code>, l'opérateur, l'affichage de <code>d</code>, <code>\")\"</code>.",
+    reponse: "afficherOp :: Op -> String\nafficherOp MULT = \"*\"\nafficherOp DIV = \"/\"\nafficherOp PLUS = \"+\"\nafficherOp MOINS = \"-\"\n\nafficherExp :: Expression -> String\nafficherExp (Feuille x) = show x\nafficherExp (Noeud op g d) = \"(\" ++ afficherExp g ++ afficherOp op ++ afficherExp d ++ \")\"" },
+  { id: "a10-2", sig: "evalExp :: Expression -> Float",
+    enonce: "Écrivez <code>evalExp</code>, qui calcule la valeur de l'expression. Une fonction auxiliaire <code>evalOp :: Op -> Float -> Float -> Float</code> vous simplifiera la tâche.",
+    types: ["Op", "Expression"], needs: [],
+    tests: [
+      ["evalExp (Noeud DIV (Noeud PLUS (Noeud MULT (Feuille 3) (Feuille 2)) (Noeud MOINS (Feuille 7) (Feuille 3))) (Feuille 5))", "2.0", "evalExp (l'expression du dessin)"],
+      ["evalExp (Feuille 3)", "3.0"]],
+    indice: "<code>evalOp MULT x y = x * y</code>, et ainsi de suite. <code>evalExp</code> : une feuille vaut son nombre ; un nœud applique <code>evalOp op</code> aux valeurs de ses deux sous-expressions.",
+    reponse: "evalOp :: Op -> Float -> Float -> Float\nevalOp MULT x y = x * y\nevalOp DIV x y = x / y\nevalOp PLUS x y = x + y\nevalOp MOINS x y = x - y\n\nevalExp :: Expression -> Float\nevalExp (Feuille x) = x\nevalExp (Noeud op g d) = evalOp op (evalExp g) (evalExp d)" }
+  ]}
+];
+
+if (typeof module !== "undefined") module.exports.EXOS_ARBRES = EXOS_ARBRES;
+
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("td3:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("td3:" + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- coloration Haskell ---------- */
+function hlLigne(l) {
+  let code = l, com = "", dans = false;
+  for (let i = 0; i < l.length - 1; i++) {
+    if (l[i] === "\"" && l[i - 1] !== "\\") dans = !dans;
+    if (!dans && l[i] === "-" && l[i + 1] === "-") { code = l.slice(0, i); com = l.slice(i); break; }
+  }
+  const re = /("(?:[^"\\]|\\.)*")|\b(data|deriving|case|of|if|then|else|let|in|import)\b|\b([A-Z][A-Za-z0-9_']*)\b|(>>=)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += `<span class="s">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="k">${m[2]}</span>`;
+    else if (m[3]) out += `<span class="C">${m[3]}</span>`;
+    else out += `<span class="op">${esc(m[4])}</span>`;
+    last = re.lastIndex;
+  }
+  out += esc(code.slice(last));
+  return out + (com ? `<span class="cm">${esc(com)}</span>` : "");
+}
+const hl = src => src.split("\n").map(hlLigne).join("\n");
+document.querySelectorAll("pre.hs").forEach(p => { p.innerHTML = hl(p.textContent); });
+
+/* ---------- rail >>= ---------- */
+const PILES = [[], [1], [1, 2], [1, 2, 3]];
+const showPile = xs => xs.length === 0 ? "Vide" : xs.map(x => "Sommet " + x + " (").join("").replace(/ \($/, " ") + "Vide" + ")".repeat(Math.max(0, xs.length - 1));
+const paren = s => /\s/.test(s) ? "(" + s + ")" : s;
+let railPile = 3, railMode = "Maybe";
+function railCalc() {
+  const M = railMode === "Maybe";
+  const ok = v => (M ? "Just " : "Right ") + paren(v);
+  const ko = M ? "Nothing" : "Left \"pile vide\"";
+  const dep = M ? "depilerSafe" : "depilerE", tt = M ? "tete" : "teteE";
+  const p = PILES[railPile];
+  $("#rail-expr").innerHTML = hlLigne(`${dep} p >>= ${dep} >>= ${tt}`);
+  const etapes = [{ f: "p", v: showPile(p), why: "la pile de départ" }];
+  let cur = p, echec = false;
+  const pas = [[dep + " p", "dep"], [">>= " + dep, "dep"], [">>= " + tt, "tt"]];
+  pas.forEach(([f, k], i) => {
+    if (echec) { etapes.push({ f, v: ko, saute: true, why: `${i === 0 ? "" : "sautée : "}l'échec passe tel quel` }); return; }
+    if (cur.length === 0) { echec = true; etapes.push({ f, v: ko, rouge: true, why: k === "dep" ? "rien à dépiler : échec" : "pas de sommet : échec" }); return; }
+    if (k === "dep") { cur = cur.slice(1); etapes.push({ f, v: ok(showPile(cur)), why: i === 0 ? "retire le sommet" : "reçoit la pile déballée, retire le sommet" }); }
+    else etapes.push({ f, v: ok(String(cur[0])), why: "reçoit la pile déballée, lit le sommet" });
+  });
+  const n = etapes.length;
+  $("#rail-etapes").innerHTML = etapes.map((e, i) => `<div class="et ${e.saute ? "saute" : ""} ${e.rouge ? "rouge" : ""} ${i === n - 1 ? "fin " + (echec ? "echec" : "ok") : ""}" style="transition-delay:${i * 90}ms">
+    <div class="f ${e.f.startsWith(">>=") ? "bind" : ""}">${esc(e.f)}</div><div class="v">${esc(e.v)}</div><div class="why">${esc(e.why)}</div></div>`).join("");
+  $("#rail-piles").innerHTML = PILES.map((x, i) => `<button type="button" data-pile="${i}" aria-pressed="${i === railPile}">${esc(showPile(x))}</button>`).join("");
+  $("#rail-mode").innerHTML = ["Maybe", "Either"].map(m => `<button type="button" data-mode="${m}" aria-pressed="${m === railMode}">${m}</button>`).join("");
+}
+railCalc();
+
+/* ---------- TD ---------- */
+const TDS = [
+  { k: "td3", exos: EXOS, pre: "", vue: "v-exercices", chips: "chips", main: "main", fin: `<a class="next" href="#cours">Revoir le cours</a>`,
+    re: /^(?:exo|q)-(\d+)/ },
+  { k: "arbres", exos: EXOS_ARBRES, pre: "a-", vue: "v-arbres", chips: "chips-a", main: "main-a", fin: "",
+    re: /^(?:a-exo-|q-a)(\d+)/ }
+];
+let tdActif = TDS[0];
+let autoOk = store.get("auto", null);
+const reussi = store.get("ok", {});
+const testablesDe = td => td.exos.flatMap(e => e.qs.filter(q => !q.theorie));
+const tousTestables = TDS.flatMap(testablesDe);
+const initCode = q => q.init !== undefined ? q.init : (q.sig ? q.sig + "\n" : "");
+const tdDeQ = id => TDS.find(td => td.exos.some(e => e.qs.some(q => q.id === id)));
+
+/* ---------- dessin d'arbre ---------- */
+const N = (v, l, r) => ({ v, l: l || null, r: r || null });
+const ARBRE = N("racine", N("a", N("c", N("g", N("j")), N("h")), N("d")), N("b", N("e"), N("f", N("i"))));
+const EXPR = N("/", N("+", N("*", N("3"), N("2")), N("-", N("7"), N("3"))), N("5"));
+function dessinerArbre(t, legende) {
+  let i = 0, prof = 0; const noeuds = [], aretes = [];
+  const pos = (n, d) => {
+    if (!n) return null;
+    const g = pos(n.l, d + 1);
+    const moi = { v: n.v, x: i++, d, feuille: !n.l && !n.r };
+    noeuds.push(moi); prof = Math.max(prof, d);
+    const dr = pos(n.r, d + 1);
+    if (g) aretes.push([moi, g]); if (dr) aretes.push([moi, dr]);
+    return moi;
+  };
+  pos(t, 0);
+  const DX = 54, DY = 62, W = i * DX + 20, H = (prof + 1) * DY + 10;
+  const X = n => 10 + DX / 2 + n.x * DX, Y = n => 28 + n.d * DY;
+  return `<svg class="arbre-svg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${esc(legende)}">
+    ${aretes.map(([a, b]) => `<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}"/>`).join("")}
+    ${noeuds.map(n => { const w = Math.max(34, n.v.length * 8.4 + 16); return `<g class="${n.feuille ? "f" : ""}"><rect x="${X(n) - w / 2}" y="${Y(n) - 15}" width="${w}" height="30" rx="15"/><text x="${X(n)}" y="${Y(n) + 5}">${esc(n.v)}</text></g>`; }).join("")}
+  </svg>`;
+}
+const figArbre = `<details class="fig-arbre" open><summary>L'arbre des exemples (<code>arbre</code>)</summary><div class="c">
+  ${dessinerArbre(ARBRE, "Arbre des exemples")}
+  <p class="legende"><span class="pastille"></span> Feuilles (nœuds sans fils) : j, h, d, e, i. Une feuille s'écrit <code>Noeud x Vide Vide</code> ; <code>Vide</code> est l'arbre vide, il ne porte aucune valeur. <code>arbre</code> est ajouté automatiquement dans les tests.</p>
+  <pre class="hs">${hl(REF.arbre)}</pre></div></details>`;
+const figExpr = `<div class="fig-arbre">${dessinerArbre(EXPR, "Arbre de l'expression (3*2+(7-3))/5")}</div>`;
+
+/* ---------- navigation ---------- */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const cible = h ? document.getElementById(h) : null;
+  let vue = "v-cours";
+  if (h === "exercices") vue = "v-exercices";
+  else if (h === "arbres") vue = "v-arbres";
+  else if (cible && cible.closest(".view")) vue = cible.closest(".view").id;
+  document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== vue; });
+  document.querySelectorAll(".tabs a[data-vue]").forEach(a => { if (a.dataset.vue === vue) { a.setAttribute("aria-current", "page"); const nav = a.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 90; } else a.removeAttribute("aria-current"); });
+  const td = TDS.find(x => x.vue === vue);
+  if (td) {
+    tdActif = td;
+    const m = h.match(td.re);
+    const n = m ? +m[1] : store.get("exo:" + td.k, 1);
+    store.set("exo:" + td.k, n);
+    $("#" + td.main).querySelectorAll("section.exo").forEach(s => { s.hidden = s.id !== td.pre + "exo-" + n; });
+    renderNav(td);
+    if (h.startsWith("q-") && cible) { cible.scrollIntoView(); return; }
+    window.scrollTo(0, 0); return;
+  }
+  tdActif = TDS[0]; renderNav(TDS[0]);
+  if (cible && h !== "cours") cible.scrollIntoView(); else window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+const liensToc = [...document.querySelectorAll(".toc a")];
+const obs = new IntersectionObserver(ents => {
+  ents.forEach(en => { if (en.isIntersecting) liensToc.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id)); });
+}, { rootMargin: "-80px 0px -70% 0px" });
+liensToc.forEach(a => { const t = document.getElementById(a.getAttribute("href").slice(1)); if (t) obs.observe(t); });
+
+/* ---------- exercices ---------- */
+function renderNav(td) {
+  const cur = store.get("exo:" + td.k, 1);
+  $("#" + td.chips).innerHTML = td.exos.map(e => {
+    const t = e.qs.filter(q => !q.theorie), r = t.filter(q => reussi[q.id]).length;
+    return `<a href="#${td.pre}exo-${e.n}" class="${r === t.length ? "done" : ""}" ${e.n === cur ? 'aria-current="page"' : ""}>Ex. ${e.n} · ${esc(e.titre)}<i>${r}/${t.length}</i></a>`;
+  }).join("");
+  const tt = testablesDe(tdActif);
+  $("#prog").innerHTML = `<b>${tt.filter(q => reussi[q.id]).length}</b> / ${tt.length} réussies`;
+  tousTestables.forEach(q => { const el = document.getElementById("etat-" + q.id); if (el) el.textContent = reussi[q.id] ? "✓ réussie" : ""; });
+}
+
+function testsHtml(q) {
+  if (!q.tests) return "";
+  return `<div class="tests"><p class="lbl">Tests${q.extraTests ? ' <span class="ajout">(dont au moins un ajouté, absent du PDF)</span>' : ""}</p><pre>${q.tests.map(t => `<span class="p">&gt;&gt;&gt;</span> ${esc(t[2] || t[0])}\n${esc(t[1])}`).join("\n\n")}</pre></div>`;
+}
+
+function qHtml(q, i) {
+  const brouillon = store.get("code:" + q.id, null);
+  const init = brouillon !== null ? brouillon : initCode(q);
+  const editeur = q.theorie
+    ? `<p class="lbl">Ta réponse</p><textarea id="ed-${q.id}" spellcheck="true" placeholder="Écris ta réponse ici…">${esc(init)}</textarea>`
+    : `<p class="lbl">Ton code${q.compileOnly ? " (le test vérifie que ça compile)" : ""}</p><textarea class="code" id="ed-${q.id}" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(init)}</textarea>
+       <div class="bar"><button class="b" data-run="${q.id}">Tester sur le playground</button><button class="b sec" data-reset="${q.id}">Réinitialiser</button><span class="kbd">Ctrl + Entrée pour tester</span></div>
+       <div class="res" id="res-${q.id}"></div>`;
+  return `<div class="q ${q.theorie ? "theo" : ""}" id="q-${q.id}">
+    <div class="qh"><b>Q${i + 1}.</b>${q.sig ? `<code class="sig">${esc(q.sig)}</code>` : ""}${q.sous ? `<span class="sous">${esc(q.sous)}</span>` : ""}<span class="etat" id="etat-${q.id}"></span></div>
+    <div>${q.enonce}</div>
+    ${q.code ? `<pre class="hs decl">${hl(q.code)}</pre>` : ""}
+    ${testsHtml(q)}
+    ${editeur}
+    <details><summary>Indice</summary><div class="c">${q.indice}</div></details>
+    <details><summary>Réponse</summary><div class="c"><pre>${q.theorie ? esc(q.reponse) : hl(q.reponse)}</pre></div></details>
+  </div>`;
+}
+
+TDS.forEach(td => {
+  const L = td.exos.length;
+  $("#" + td.main).innerHTML = td.exos.map(e => `<section class="exo" id="${td.pre}exo-${e.n}">
+  <div class="exo-h"><div><p class="num">Exercice ${e.n} sur ${L}</p>
+  <h3>${esc(e.titre)}</h3></div>
+  <button class="b sec danger" data-resetexo="${td.k}:${e.n}">Recommencer l'exercice</button></div>
+  ${e.arbreEx ? figArbre : ""}
+  <p>${e.intro}</p>
+  ${e.exprEx ? figExpr : ""}
+  ${e.code ? `<pre class="hs decl">${hl(e.code)}</pre>` : ""}
+  ${e.note ? `<p class="note">${e.note}</p>` : ""}
+  ${e.qs.map(qHtml).join("")}
+  <div class="suiv">${e.n > 1 ? `<a href="#${td.pre}exo-${e.n - 1}">Exercice ${e.n - 1}</a>` : ""}${e.n < L ? `<a class="next" href="#${td.pre}exo-${e.n + 1}">Exercice ${e.n + 1}</a>` : td.fin}</div>
+</section>`).join("");
+});
+route();
+
+const trouverQ = id => tousTestables.find(q => q.id === id);
+
+function afficher(q, sortie, ghc, brut) {
+  const box = $("#res-" + q.id);
+  const a = analyserSortie(q, sortie);
+  const style = verifsStyle(q, $("#ed-" + q.id).value);
+  let html = "";
+  if (q.compileOnly) {
+    html = a.compile ? `<p class="verdict ok">Ça compile ✓</p>` : `<p class="verdict ko">Ça ne compile pas</p>${ghc ? `<pre>${esc(ghc)}</pre>` : ""}`;
+    reussi[q.id] = a.compile;
+  } else if (!a.compile) {
+    const recu = ([sortie, ghc].filter(Boolean).join("\n") || brut || "").trim();
+    html = `<p class="verdict ko">Aucun résultat de test : ça ne compile pas, ou le programme a planté avant les tests</p><p class="lbl">Ce que la page a reçu</p><pre>${esc(recu || "(rien)")}</pre>`;
+    reussi[q.id] = false;
+  } else {
+    const nbOk = a.res.filter(r => r.st === "OK").length;
+    const tout = nbOk === q.tests.length;
+    html = `<p class="verdict ${tout ? "ok" : "ko"}">${tout ? "Tous les tests passent ✓" : `${nbOk}/${q.tests.length} tests passent`}</p>` +
+      a.res.map(r => {
+        const t = q.tests.find(t => (t[2] || t[0]) === r.nom);
+        const att = t ? t[1] : "?";
+        const det = r.st === "OK" ? `<code>${esc(r.got)}</code>` : r.st === "KO" ? `obtenu <code>${esc(r.got)}</code>, attendu <code>${esc(att)}</code>` : `erreur à l'exécution : <code>${esc(r.got)}</code>`;
+        return `<div class="row ${r.st}"><span class="i">${r.st === "OK" ? "✓" : "✗"}</span><div><code>${esc(r.nom)}</code><br>${det}</div></div>`;
+      }).join("");
+    reussi[q.id] = tout;
+  }
+  if (style.length) html += style.map(s => `<p class="warn">Consigne : ${esc(s)}</p>`).join("");
+  box.innerHTML = html;
+  store.set("ok", reussi);
+  renderNav(tdDeQ(q.id));
+}
+
+function modeManuel(q, prog) {
+  $("#res-" + q.id).innerHTML = `<div class="manuel">
+    <ol><li><button class="b sec" data-copy="${q.id}">Copier le programme de test</button></li>
+    <li>Ouvre <a href="https://play.haskell.org/" target="_blank" rel="noopener">play.haskell.org</a>, colle-le à la place du code et clique sur <b>Run</b>.</li>
+    <li>Colle ici toute la sortie (Output) puis vérifie.</li></ol>
+    <textarea class="code" id="out-${q.id}" placeholder="Colle la sortie du playground ici…" style="min-height:80px"></textarea>
+    <div class="bar"><button class="b" data-parse="${q.id}">Vérifier la sortie</button></div>
+    <details><summary>Voir le programme de test</summary><div class="c"><pre id="prog-${q.id}">${esc(prog)}</pre></div></details>
+  </div>`;
+}
+
+const CANDIDATS = ["9.12.2", "9.10.2", "9.10.1", "9.8.4", "9.8.2", "9.6.7", "9.6.5", "9.4.8", "9.2.8", "8.10.7"];
+async function appel(prog, version) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const r = await fetch("https://play.haskell.org/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: prog, version: version, opt: "O0", output: "run" }), signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(tm); }
+}
+async function listeVersions() {
+  try {
+    const r = await fetch("https://play.haskell.org/versions");
+    const txt = await r.text();
+    let v; try { v = JSON.parse(txt); } catch (e) { v = txt.split(/[\s,]+/); }
+    v = (Array.isArray(v) ? v : []).map(String).filter(s => /^\d+(\.\d+)+$/.test(s));
+    v.sort((a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((y[i] || 0) !== (x[i] || 0)) return (y[i] || 0) - (x[i] || 0); return 0; });
+    return v;
+  } catch (e) { return []; }
+}
+async function soumettre(prog) {
+  const connue = store.get("version", null);
+  const essais = [];
+  if (connue) essais.push(connue);
+  (await listeVersions()).forEach(v => { if (!essais.includes(v)) essais.push(v); });
+  CANDIDATS.forEach(v => { if (!essais.includes(v)) essais.push(v); });
+  let j;
+  for (const v of essais) {
+    j = await appel(prog, v);
+    if (!/not available/i.test((j.serr || "") + (j.err || ""))) { store.set("version", v); return j; }
+  }
+  return j;
+}
+
+async function tester(id) {
+  const q = trouverQ(id);
+  const code = $("#ed-" + id).value;
+  store.set("code:" + id, code);
+  const prog = construireProgramme(q, code);
+  const btn = document.querySelector(`[data-run="${id}"]`);
+  if (autoOk !== false) {
+    btn.disabled = true; btn.textContent = "Compilation…";
+    try {
+      const j = await soumettre(prog);
+      const sortie = [j.sout, j.stdout].filter(Boolean).join("\n");
+      const ghc = [j.ghcout, j.serr, j.stderr, j.err].filter(Boolean).join("\n");
+      if (!sortie && !ghc && j.ec === undefined) throw new Error("http");
+      autoOk = true; store.set("auto", true);
+      btn.disabled = false; btn.textContent = "Tester sur le playground";
+      afficher(q, sortie, ghc, JSON.stringify(j, null, 2));
+      return;
+    } catch (e) {
+      if (autoOk !== true) autoOk = false;
+    }
+    btn.disabled = false; btn.textContent = "Tester sur le playground";
+  }
+  modeManuel(q, prog);
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.pile) { railPile = +b.dataset.pile; railCalc(); }
+  if (b.dataset.mode) { railMode = b.dataset.mode; railCalc(); }
+  if (b.dataset.run) tester(b.dataset.run);
+  if (b.dataset.resetexo) {
+    if (!b.classList.contains("armed")) {
+      b.classList.add("armed"); b.textContent = "Tout effacer ? Clique pour confirmer";
+      setTimeout(() => { b.classList.remove("armed"); b.textContent = "Recommencer l'exercice"; }, 4000);
+      return;
+    }
+    const [tk, tn] = b.dataset.resetexo.split(":");
+    const tdR = TDS.find(x => x.k === tk);
+    tdR.exos.find(x => x.n === +tn).qs.forEach(q => {
+      const v = initCode(q);
+      const ed = $("#ed-" + q.id); if (ed) ed.value = v;
+      store.set("code:" + q.id, v);
+      const r = $("#res-" + q.id); if (r) r.innerHTML = "";
+      delete reussi[q.id];
+      document.querySelectorAll(`#q-${q.id} details`).forEach(d => { d.open = false; });
+    });
+    store.set("ok", reussi);
+    b.classList.remove("armed"); b.textContent = "Recommencer l'exercice";
+    renderNav(tdR); window.scrollTo(0, 0);
+  }
+  if (b.dataset.reset) {
+    const q = trouverQ(b.dataset.reset);
+    $("#ed-" + q.id).value = initCode(q); store.set("code:" + q.id, initCode(q));
+    $("#res-" + q.id).innerHTML = "";
+  }
+  if (b.dataset.copy) {
+    const txt = $("#prog-" + b.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(txt); b.textContent = "Copié ✓"; }
+    catch (e) { b.textContent = "Copie refusée : sélectionne le programme ci-dessous"; document.querySelector(`#res-${b.dataset.copy} details`).open = true; }
+  }
+  if (b.dataset.parse) {
+    const q = trouverQ(b.dataset.parse);
+    const keep = $("#res-" + q.id).querySelector(".manuel");
+    afficher(q, $("#out-" + q.id).value, "");
+    $("#res-" + q.id).prepend(keep);
+  }
+});
+
+document.addEventListener("keydown", ev => {
+  const t = ev.target; if (t.tagName !== "TEXTAREA" || !t.id.startsWith("ed-")) return;
+  if (ev.key === "Tab" && !ev.shiftKey && t.classList.contains("code")) {
+    ev.preventDefault();
+    const s = t.selectionStart, e = t.selectionEnd;
+    t.value = t.value.slice(0, s) + "  " + t.value.slice(e); t.selectionStart = t.selectionEnd = s + 2;
+  }
+  if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && t.classList.contains("code")) { ev.preventDefault(); tester(t.id.slice(3)); }
+});
+
+let tSave;
+document.addEventListener("input", ev => {
+  const t = ev.target; if (!t.id || !t.id.startsWith("ed-")) return;
+  clearTimeout(tSave); tSave = setTimeout(() => store.set("code:" + t.id.slice(3), t.value), 300);
+});
+}
+</script>
+</body>
+</html>
