@@ -280,3 +280,23 @@ kbd{font:600 12px var(--f-mono);background:var(--navy);color:var(--cream);paddin
 .pill.sm{min-height:34px;padding:0 14px;font-size:14px}
 .preview .pill.dark{background:var(--cream);color:var(--navy)}
 .preview .pill.dark:hover{background:var(--tang)}
+
+/* intro d'entrée (motion design 2D, anime.js) : seuls transform et opacity bougent */
+.intro{position:fixed;inset:0;z-index:100;background:var(--navy);color:var(--cream);display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.intro-stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.intro-line{display:block;width:min(70vw,620px);height:4px;background:var(--tang);transform:scaleX(0);will-change:transform}
+.intro-mask{position:relative;overflow:hidden;padding:0 .1em}
+/* interligne large : les lettres sont rognées par leur masque pendant l'animation */
+.intro-title{margin:0;font:400 clamp(72px,14vw,190px)/1.15 var(--f-display);text-transform:uppercase;letter-spacing:.02em;color:var(--cream);text-shadow:6px 6px 0 var(--tang);opacity:0}
+.intro-block{position:absolute;inset:0;background:var(--tang);transform:translateX(-101%);will-change:transform}
+.intro-submask{overflow:hidden}
+.intro-sub{margin:0;font:700 clamp(13px,1.4vw,17px) var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:rgba(244,236,220,.75);opacity:0}
+.intro-skip{position:absolute;right:28px;bottom:28px;display:flex;align-items:center;gap:10px;background:none;border:2px solid rgba(244,236,220,.6);color:var(--cream);font:700 14px var(--f-body);padding:8px 14px;cursor:pointer;transform:skewX(var(--slant));transition:background .15s,color .15s,border-color .15s}
+.intro-skip:hover{background:var(--cream);color:var(--navy);border-color:var(--cream)}
+.intro-skip kbd{background:var(--tang);color:var(--navy)}
+/* bandes de sortie : biais par clip-path, pour laisser transform à anime.js */
+.intro-bands{position:fixed;inset:0;z-index:101;pointer-events:none;overflow:hidden}
+.intro-bands i{position:absolute;top:0;bottom:0;left:-15vw;width:130vw;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);transform:translateX(-130%);will-change:transform}
+.intro-bands .b1{background:var(--tang)}
+.intro-bands .b2{background:var(--cream)}
+.intro-bands .b3{background:var(--navy)}
