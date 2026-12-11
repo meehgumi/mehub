@@ -998,44 +998,32 @@ supprimerRacine (Noeud a b c) = case extraireMax b of
 
 const A = ["ArbreBinaire"], AX = ["arbre"];
 const EXOS_ARBRES = [
-{ n: 1, titre: "Définir le type des arbres binaires", arbreEx: true,
+{ n: 1, titre: "Le type et les premières fonctions", arbreEx: true,
   intro: "Toute la suite du TD repose sur ce type : prends le temps de bien l'écrire.",
   qs: [
   { id: "a1-1", sig: "data ArbreBinaire a = ...",
-    enonce: "Définissez un type polymorphe <code>ArbreBinaire a</code> qui possède exactement deux constructeurs :<ul><li><code>Vide</code>, qui représente l'arbre vide ;</li><li><code>Noeud</code>, qui prend dans cet ordre une valeur de type <code>a</code>, le sous-arbre gauche et le sous-arbre droit.</li></ul>Ajoutez <code>deriving Show</code> à la déclaration : sans elle, GHCi ne sait pas afficher un arbre, et les tests des exercices 7 et 9 ont besoin de le faire. Votre type est correct si la définition de <code>arbre</code> donnée plus haut compile sans erreur.",
+    enonce: "Définissez un type polymorphe <code>ArbreBinaire a</code> qui possède exactement deux constructeurs :<ul><li><code>Vide</code>, qui représente l'arbre vide ;</li><li><code>Noeud</code>, qui prend dans cet ordre une valeur de type <code>a</code>, le sous-arbre gauche et le sous-arbre droit.</li></ul>Ajoutez <code>deriving Show</code> à la déclaration : sans elle, GHCi ne sait pas afficher un arbre, et les tests des exercices 4 et 6 ont besoin de le faire. Votre type est correct si la définition de <code>arbre</code> donnée plus haut compile sans erreur.",
     types: [], needs: AX, init: "data ArbreBinaire a = \n",
     tests: [
       ["Noeud 1 Vide (Noeud 2 Vide Vide)", "Noeud 1 Vide (Noeud 2 Vide Vide)"],
       ["(Vide :: ArbreBinaire Int)", "Vide", "Vide"],
       ["(case arbre of { Noeud a b c -> a ; Vide -> \"\" })", "\"racine\"", "la racine de arbre"]],
     indice: "Même schéma que <code>data Pile a = Vide | Sommet a (Pile a)</code>, mais un <code>Noeud</code> a <strong>deux</strong> sous-arbres au lieu d'une seule suite. Chaque sous-arbre est lui-même un <code>(ArbreBinaire a)</code>, entre parenthèses.",
-    reponse: "data ArbreBinaire a = Vide | Noeud a (ArbreBinaire a) (ArbreBinaire a) deriving Show" }
-  ]},
-{ n: 2, titre: "Hauteur d'un arbre", arbreEx: true,
-  intro: "Le cours définit la hauteur en comptant les arêtes du chemin, pas ses nœuds : c'est une unité de moins. On retient ici la convention qui donne <code>hauteur Vide == 0</code>. Sur <code>arbre</code>, le plus long chemin est racine, a, c, g, j.",
-  qs: [
+    reponse: "data ArbreBinaire a = Vide | Noeud a (ArbreBinaire a) (ArbreBinaire a) deriving Show" },
   { id: "a2-1", sig: "hauteur :: ArbreBinaire a -> Int",
-    enonce: "Écrivez <code>hauteur</code>, qui retourne le nombre de nœuds du plus long chemin qui descend de la racine. L'arbre vide a une hauteur de 0, un arbre réduit à un seul nœud une hauteur de 1.",
+    enonce: "Le cours définit la hauteur en comptant les arêtes du chemin, pas ses nœuds : c'est une unité de moins. On retient ici la convention qui donne <code>hauteur Vide == 0</code>. Sur <code>arbre</code>, le plus long chemin est racine, a, c, g, j.<br><br>Écrivez <code>hauteur</code>, qui retourne le nombre de nœuds du plus long chemin qui descend de la racine. L'arbre vide a une hauteur de 0, un arbre réduit à un seul nœud une hauteur de 1.",
     types: A, needs: AX,
     extraTests: true, tests: [["hauteur arbre", "5"], ["hauteur (Noeud 1 Vide Vide)", "1"], ["hauteur Vide", "0"], ["hauteur (Noeud 1 Vide (Noeud 2 Vide Vide))", "2"]],
     indice: "Un nœud compte pour 1, plus la hauteur du <em>plus haut</em> de ses deux sous-arbres. La fonction <code>max a b</code> te donne le plus grand des deux.",
-    reponse: REF.hauteur }
-  ]},
-{ n: 3, titre: "Nombre de nœuds", arbreEx: true,
-  intro: "L'arbre <code>Vide</code> ne compte pas : il ne porte aucune valeur.",
-  qs: [
+    reponse: REF.hauteur },
   { id: "a3-1", sig: "nbNoeuds :: ArbreBinaire a -> Int",
-    enonce: "Écrivez <code>nbNoeuds</code>, qui retourne le nombre de <code>Noeud</code> d'un arbre.",
+    enonce: "L'arbre <code>Vide</code> ne compte pas : il ne porte aucune valeur.<br><br>Écrivez <code>nbNoeuds</code>, qui retourne le nombre de <code>Noeud</code> d'un arbre.",
     types: A, needs: AX,
     tests: [["nbNoeuds arbre", "11"], ["nbNoeuds Vide", "0"]],
     indice: "Comme la longueur d'une liste, mais avec deux appels récursifs : un nœud vaut 1, plus les nœuds de gauche, plus ceux de droite.",
-    reponse: "nbNoeuds :: ArbreBinaire a -> Int\nnbNoeuds Vide = 0\nnbNoeuds (Noeud a b c) = 1 + nbNoeuds b + nbNoeuds c" }
-  ]},
-{ n: 4, titre: "Tester si un arbre est complet", arbreEx: true,
-  intro: "Un arbre est complet si, en chacun de ses nœuds, le sous-arbre gauche et le sous-arbre droit ont la même hauteur. L'arbre vide est complet. <code>arbre</code> n'est pas complet : à la racine déjà, le sous-arbre gauche a une hauteur de 4 et le sous-arbre droit une hauteur de 3.",
-  qs: [
+    reponse: "nbNoeuds :: ArbreBinaire a -> Int\nnbNoeuds Vide = 0\nnbNoeuds (Noeud a b c) = 1 + nbNoeuds b + nbNoeuds c" },
   { id: "a4-1", sig: "estComplet :: ArbreBinaire a -> Bool",
-    enonce: "Écrivez <code>estComplet</code>. Vous pouvez appeler <code>hauteur</code>, écrite à l'exercice 2 (elle est fournie dans les tests).",
+    enonce: "Un arbre est complet si, en chacun de ses nœuds, le sous-arbre gauche et le sous-arbre droit ont la même hauteur. L'arbre vide est complet. <code>arbre</code> n'est pas complet : à la racine déjà, le sous-arbre gauche a une hauteur de 4 et le sous-arbre droit une hauteur de 3.<br><br>Écrivez <code>estComplet</code>. Vous pouvez appeler <code>hauteur</code>, écrite à la question 2 (elle est fournie dans les tests).",
     types: A, needs: ["arbre", "hauteur"],
     tests: [
       ["estComplet arbre", "False"],
@@ -1044,7 +1032,7 @@ const EXOS_ARBRES = [
     indice: "Trois conditions doivent être vraies en même temps (<code>&amp;&amp;</code>) : même hauteur à gauche et à droite, <em>et</em> le sous-arbre gauche est complet, <em>et</em> le droit aussi.",
     reponse: "estComplet :: ArbreBinaire a -> Bool\nestComplet Vide = True\nestComplet (Noeud a b c) = hauteur b == hauteur c && estComplet b && estComplet c" }
   ]},
-{ n: 5, titre: "Factoriser par un pliage", arbreEx: true,
+{ n: 2, titre: "Factoriser par un pliage", arbreEx: true,
   intro: "<code>hauteur</code>, <code>nbNoeuds</code> et <code>estComplet</code> ont la même structure : une valeur pour <code>Vide</code>, et pour un <code>Noeud</code>, une combinaison de la valeur du nœud et des résultats obtenus sur ses deux sous-arbres. Un pliage d'arbre capture ce schéma une fois pour toutes, comme <code>foldr</code> le fait pour les listes. Dans les questions 2 à 6, <code>pliageArbre</code> est fourni dans les tests.",
   qs: [
   { id: "a5-1", sig: "pliageArbre :: (a -> b -> b -> b) -> ArbreBinaire a -> b -> b",
@@ -1101,7 +1089,7 @@ plusGrand a (Just m) = max a m
 maximumArbre :: ArbreBinaire Int -> Maybe Int
 maximumArbre t = pliageArbre (\a b c -> Just (plusGrand (plusGrand a b) c)) t Nothing` }
   ]},
-{ n: 6, titre: "Parcours d'un arbre", arbreEx: true,
+{ n: 3, titre: "Parcours d'un arbre", arbreEx: true,
   intro: "Un parcours retourne la liste des valeurs d'un arbre. Les parcours en profondeur se distinguent par le moment où ils placent la valeur du nœud par rapport à ses deux sous-arbres.",
   qs: [
   { id: "a6-1", sig: "parcoursInfixe :: ArbreBinaire a -> [a]",
@@ -1159,7 +1147,7 @@ postfixe' t = pliageArbre (\a b c -> b ++ c ++ [a]) t []
 -- était chaque valeur, donc on ne peut pas entremêler les niveaux des deux
 -- sous-arbres. Le parcours en largeur a besoin d'une file.` }
   ]},
-{ n: 7, titre: "Insérer dans un arbre binaire de recherche",
+{ n: 4, titre: "Insérer dans un arbre binaire de recherche",
   intro: "Un arbre binaire de recherche (ABR) est un arbre binaire dont chaque nœud de valeur <code>a</code> vérifie : toutes les valeurs de son sous-arbre gauche sont strictement inférieures à <code>a</code>, toutes celles de son sous-arbre droit strictement supérieures. Un ABR ne contient donc jamais deux fois la même valeur.",
   qs: [
   { id: "a7-1", sig: "ajouterValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a",
@@ -1188,7 +1176,7 @@ postfixe' t = pliageArbre (\a b c -> b ++ c ++ [a]) t []
     indice: "La fonction donnée à <code>foldl</code> prend l'accumulateur (l'arbre) puis l'élément. Regarde l'ordre des arguments de <code>ajouterValeur</code> : c'est déjà le bon.",
     reponse: "ajouterTout' :: Ord a => ArbreBinaire a -> [a] -> ArbreBinaire a\najouterTout' t xs = foldl ajouterValeur t xs" }
   ]},
-{ n: 8, titre: "Rechercher une valeur dans un ABR",
+{ n: 5, titre: "Rechercher une valeur dans un ABR",
   intro: "La fonction doit tirer parti de l'invariant : à chaque nœud, elle ne descend que dans un seul des deux sous-arbres.",
   qs: [
   { id: "a8-1", sig: "rechercherValeur :: Ord a => ArbreBinaire a -> a -> Bool",
@@ -1201,7 +1189,7 @@ postfixe' t = pliageArbre (\a b c -> b ++ c ++ [a]) t []
     indice: "Les quatre points de l'énoncé sont exactement tes cas : une équation pour <code>Vide</code>, puis un <code>if ... then ... else if ...</code> pour le nœud.",
     reponse: "rechercherValeur :: Ord a => ArbreBinaire a -> a -> Bool\nrechercherValeur Vide x = False\nrechercherValeur (Noeud a b c) x = if x == a then True\n                                   else if x < a then rechercherValeur b x\n                                   else rechercherValeur c x" }
   ]},
-{ n: 9, titre: "Supprimer une valeur d'un ABR",
+{ n: 6, titre: "Supprimer une valeur d'un ABR",
   intro: "Supprimer un nœud qui a deux sous-arbres laisse un trou qu'il faut combler sans casser l'invariant. On le comble avec le prédécesseur du nœud, c'est-à-dire la plus grande valeur de son sous-arbre gauche : elle est plus grande que tout ce qui reste à gauche, et plus petite que tout ce qui est à droite. Les trois questions construisent la suppression étape par étape.",
   qs: [
   { id: "a9-1", sig: "extraireMax :: ArbreBinaire a -> (a, ArbreBinaire a)",
@@ -1231,7 +1219,7 @@ postfixe' t = pliageArbre (\a b c -> b ++ c ++ [a]) t []
     indice: "Même squelette que <code>ajouterValeur</code> : on reconstruit le nœud en descendant d'un seul côté. Le cas « trouvé » appelle <code>supprimerRacine (Noeud a b c)</code>.",
     reponse: "supprimerValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a\nsupprimerValeur Vide x = Vide\nsupprimerValeur (Noeud a b c) x = if x < a then Noeud a (supprimerValeur b x) c\n                                  else if x > a then Noeud a b (supprimerValeur c x)\n                                  else supprimerRacine (Noeud a b c)" }
   ]},
-{ n: 10, titre: "Expressions arithmétiques", exprEx: true,
+{ n: 7, titre: "Expressions arithmétiques", exprEx: true,
   intro: "Une expression arithmétique est un arbre : les feuilles portent des nombres, les nœuds des opérateurs binaires. L'expression (3×2+(7−3))/5 se représente avec les types ci-dessous (déjà déclarés dans les tests). Il n'y a pas d'expression vide, donc pas de constructeur <code>Vide</code>. Cet exercice est testé à part : le constructeur <code>Noeud</code> est déjà pris par <code>ArbreBinaire</code>, et deux types ne peuvent pas partager un nom de constructeur dans le même fichier.",
   code: "data Op = MULT | DIV | PLUS | MOINS deriving (Show, Read)\ndata Expression = Feuille Float | Noeud Op Expression Expression deriving (Show, Read)",
   qs: [
@@ -1373,8 +1361,11 @@ function route() {
   const td = TDS.find(x => x.vue === vue);
   if (td) {
     tdActif = td;
+    // l'exercice affiché : celui qui contient la cible (les ids de questions ne suivent plus la numérotation des exos)
+    const sec = cible && cible.closest("section.exo");
     const m = h.match(td.re);
-    const n = m ? +m[1] : store.get("exo:" + td.k, 1);
+    const lu = sec ? +sec.id.match(/(\d+)$/)[1] : m ? +m[1] : store.get("exo:" + td.k, 1);
+    const n = lu >= 1 && lu <= td.exos.length ? lu : 1;
     store.set("exo:" + td.k, n);
     $("#" + td.main).querySelectorAll("section.exo").forEach(s => { s.hidden = s.id !== td.pre + "exo-" + n; });
     renderNav(td);
