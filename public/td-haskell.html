@@ -968,32 +968,32 @@ arbre = Noeud "racine"
             Vide))`,
   hauteur: R`hauteur :: ArbreBinaire a -> Int
 hauteur Vide = 0
-hauteur (Noeud v g d) = 1 + max (hauteur g) (hauteur d)`,
+hauteur (Noeud a b c) = 1 + max (hauteur b) (hauteur c)`,
   pliageArbre: R`pliageArbre :: (a -> b -> b -> b) -> ArbreBinaire a -> b -> b
 pliageArbre f Vide base = base
-pliageArbre f (Noeud v g d) base = f v (pliageArbre f g base) (pliageArbre f d base)`,
+pliageArbre f (Noeud a b c) base = f a (pliageArbre f b base) (pliageArbre f c base)`,
   compterVides: R`compterVides :: ArbreBinaire a -> Int
-compterVides t = pliageArbre (\_ g d -> g + d) t 1`,
+compterVides t = pliageArbre (\_ b c -> b + c) t 1`,
   longueurTotale: R`longueurTotale :: ArbreBinaire String -> Int
-longueurTotale t = pliageArbre (\v g d -> length v + g + d) t 0`,
+longueurTotale t = pliageArbre (\a b c -> length a + b + c) t 0`,
   defile: R`defile :: File a -> Maybe (a, File a)
 defile FileVide = Nothing
 defile (Tete x f) = Just (x, f)`,
   ajouterValeur: R`ajouterValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a
 ajouterValeur Vide x = Noeud x Vide Vide
-ajouterValeur (Noeud v g d) x = if x < v then Noeud v (ajouterValeur g x) d
-                                else if x > v then Noeud v g (ajouterValeur d x)
-                                else Noeud v g d`,
+ajouterValeur (Noeud a b c) x = if x < a then Noeud a (ajouterValeur b x) c
+                                else if x > a then Noeud a b (ajouterValeur c x)
+                                else Noeud a b c`,
   extraireMax: R`extraireMax :: ArbreBinaire a -> (a, ArbreBinaire a)
-extraireMax (Noeud v g Vide) = (v, g)
-extraireMax (Noeud v g d) = case extraireMax d of
-  (m, d2) -> (m, Noeud v g d2)`,
+extraireMax (Noeud a b Vide) = (a, b)
+extraireMax (Noeud a b c) = case extraireMax c of
+  (m, c2) -> (m, Noeud a b c2)`,
   supprimerRacine: R`supprimerRacine :: ArbreBinaire a -> ArbreBinaire a
 supprimerRacine Vide = Vide
-supprimerRacine (Noeud v Vide d) = d
-supprimerRacine (Noeud v g Vide) = g
-supprimerRacine (Noeud v g d) = case extraireMax g of
-  (m, g2) -> Noeud m g2 d`
+supprimerRacine (Noeud a Vide c) = c
+supprimerRacine (Noeud a b Vide) = b
+supprimerRacine (Noeud a b c) = case extraireMax b of
+  (m, b2) -> Noeud m b2 c`
 });
 
 const A = ["ArbreBinaire"], AX = ["arbre"];
@@ -1007,7 +1007,7 @@ const EXOS_ARBRES = [
     tests: [
       ["Noeud 1 Vide (Noeud 2 Vide Vide)", "Noeud 1 Vide (Noeud 2 Vide Vide)"],
       ["(Vide :: ArbreBinaire Int)", "Vide", "Vide"],
-      ["(case arbre of { Noeud v g d -> v ; Vide -> \"\" })", "\"racine\"", "la racine de arbre"]],
+      ["(case arbre of { Noeud a b c -> a ; Vide -> \"\" })", "\"racine\"", "la racine de arbre"]],
     indice: "Même schéma que <code>data Pile a = Vide | Sommet a (Pile a)</code>, mais un <code>Noeud</code> a <strong>deux</strong> sous-arbres au lieu d'une seule suite. Chaque sous-arbre est lui-même un <code>(ArbreBinaire a)</code>, entre parenthèses.",
     reponse: "data ArbreBinaire a = Vide | Noeud a (ArbreBinaire a) (ArbreBinaire a) deriving Show" }
   ]},
@@ -1029,7 +1029,7 @@ const EXOS_ARBRES = [
     types: A, needs: AX,
     tests: [["nbNoeuds arbre", "11"], ["nbNoeuds Vide", "0"]],
     indice: "Comme la longueur d'une liste, mais avec deux appels récursifs : un nœud vaut 1, plus les nœuds de gauche, plus ceux de droite.",
-    reponse: "nbNoeuds :: ArbreBinaire a -> Int\nnbNoeuds Vide = 0\nnbNoeuds (Noeud v g d) = 1 + nbNoeuds g + nbNoeuds d" }
+    reponse: "nbNoeuds :: ArbreBinaire a -> Int\nnbNoeuds Vide = 0\nnbNoeuds (Noeud a b c) = 1 + nbNoeuds b + nbNoeuds c" }
   ]},
 { n: 4, titre: "Tester si un arbre est complet", arbreEx: true,
   intro: "Un arbre est complet si, en chacun de ses nœuds, le sous-arbre gauche et le sous-arbre droit ont la même hauteur. L'arbre vide est complet. <code>arbre</code> n'est pas complet : à la racine déjà, le sous-arbre gauche a une hauteur de 4 et le sous-arbre droit une hauteur de 3.",
@@ -1042,25 +1042,25 @@ const EXOS_ARBRES = [
       ["estComplet (Noeud \"a\" (Noeud \"b\" Vide Vide) (Noeud \"c\" Vide Vide))", "True"],
       ["estComplet Vide", "True"]],
     indice: "Trois conditions doivent être vraies en même temps (<code>&amp;&amp;</code>) : même hauteur à gauche et à droite, <em>et</em> le sous-arbre gauche est complet, <em>et</em> le droit aussi.",
-    reponse: "estComplet :: ArbreBinaire a -> Bool\nestComplet Vide = True\nestComplet (Noeud v g d) = hauteur g == hauteur d && estComplet g && estComplet d" }
+    reponse: "estComplet :: ArbreBinaire a -> Bool\nestComplet Vide = True\nestComplet (Noeud a b c) = hauteur b == hauteur c && estComplet b && estComplet c" }
   ]},
 { n: 5, titre: "Factoriser par un pliage", arbreEx: true,
   intro: "<code>hauteur</code>, <code>nbNoeuds</code> et <code>estComplet</code> ont la même structure : une valeur pour <code>Vide</code>, et pour un <code>Noeud</code>, une combinaison de la valeur du nœud et des résultats obtenus sur ses deux sous-arbres. Un pliage d'arbre capture ce schéma une fois pour toutes, comme <code>foldr</code> le fait pour les listes. Dans les questions 2 à 6, <code>pliageArbre</code> est fourni dans les tests.",
   qs: [
   { id: "a5-1", sig: "pliageArbre :: (a -> b -> b -> b) -> ArbreBinaire a -> b -> b",
-    enonce: "<code>pliageArbre f t base</code> se calcule ainsi :<ul><li>si <code>t</code> est <code>Vide</code>, le résultat est <code>base</code> ;</li><li>si <code>t</code> est <code>Noeud v g d</code>, le résultat est <code>f v rg rd</code>, où <code>rg</code> et <code>rd</code> sont les résultats du pliage de <code>g</code> et de <code>d</code>.</li></ul>Plier un arbre revient donc à remplacer chaque <code>Noeud</code> par <code>f</code> et chaque <code>Vide</code> par <code>base</code>. Les deux fonctions de test du PDF, <code>compterVides</code> et <code>longueurTotale</code>, sont ajoutées automatiquement.",
+    enonce: "<code>pliageArbre f t base</code> se calcule ainsi :<ul><li>si <code>t</code> est <code>Vide</code>, le résultat est <code>base</code> ;</li><li>si <code>t</code> est <code>Noeud a b c</code>, le résultat est <code>f a rb rc</code>, où <code>rb</code> et <code>rc</code> sont les résultats du pliage de <code>b</code> et de <code>c</code>.</li></ul>Plier un arbre revient donc à remplacer chaque <code>Noeud</code> par <code>f</code> et chaque <code>Vide</code> par <code>base</code>. Les deux fonctions de test du PDF, <code>compterVides</code> et <code>longueurTotale</code>, sont ajoutées automatiquement.",
     types: A, needs: ["arbre", "compterVides", "longueurTotale"],
     tests: [["compterVides Vide", "1"], ["compterVides arbre", "12"], ["longueurTotale arbre", "16"]],
-    indice: "Deux équations. Dans le cas <code>Noeud v g d</code>, appelle <code>pliageArbre f g base</code> pour obtenir <code>rg</code>, pareil pour <code>d</code>, puis donne <code>v</code>, <code>rg</code> et <code>rd</code> à <code>f</code>.",
+    indice: "Deux équations. Dans le cas <code>Noeud a b c</code>, appelle <code>pliageArbre f b base</code> pour obtenir <code>rb</code>, pareil pour <code>c</code>, puis donne <code>a</code>, <code>rb</code> et <code>rc</code> à <code>f</code>.",
     reponse: REF.pliageArbre },
   { id: "a5-2", sig: "hauteur :: ArbreBinaire a -> Int",
     enonce: "Réécrivez <code>hauteur</code> en une ligne, par un appel à <code>pliageArbre</code> et sans récursion.",
     types: A, needs: ["arbre", "pliageArbre"],
     extraTests: true, tests: [["hauteur arbre", "5"], ["hauteur (Noeud 1 Vide Vide)", "1"], ["hauteur Vide", "0"], ["hauteur (Noeud 1 Vide (Noeud 2 Vide Vide))", "2"]],
     check: { must: ["pliageArbre"], noRec: "hauteur", msg: "Utilise pliageArbre, sans que hauteur s'appelle elle-même." },
-    indice: "Dans la lambda <code>\\v g d -> ...</code>, <code>g</code> et <code>d</code> sont <em>déjà</em> les hauteurs des sous-arbres (des <code>Int</code>), pas des arbres. La base est la hauteur de <code>Vide</code>.",
+    indice: "Dans la lambda <code>\\a b c -> ...</code>, <code>b</code> et <code>c</code> sont <em>déjà</em> les hauteurs des sous-arbres (des <code>Int</code>), pas des arbres. La base est la hauteur de <code>Vide</code>.",
     reponse: R`hauteur :: ArbreBinaire a -> Int
-hauteur t = pliageArbre (\v g d -> 1 + max g d) t 0` },
+hauteur t = pliageArbre (\a b c -> 1 + max b c) t 0` },
   { id: "a5-3", sig: "nbNoeuds :: ArbreBinaire a -> Int",
     enonce: "Réécrivez de même <code>nbNoeuds</code>.",
     types: A, needs: ["arbre", "pliageArbre"],
@@ -1068,7 +1068,7 @@ hauteur t = pliageArbre (\v g d -> 1 + max g d) t 0` },
     check: { must: ["pliageArbre"], noRec: "nbNoeuds", msg: "Utilise pliageArbre, sans récursion." },
     indice: "Même forme que <code>hauteur</code> : seule la combinaison change.",
     reponse: R`nbNoeuds :: ArbreBinaire a -> Int
-nbNoeuds t = pliageArbre (\v g d -> 1 + g + d) t 0` },
+nbNoeuds t = pliageArbre (\a b c -> 1 + b + c) t 0` },
   { id: "a5-4", sig: "estComplet :: ArbreBinaire a -> Bool",
     enonce: "Réécrivez <code>estComplet</code> par un appel à <code>pliageArbre</code>, sans appeler <code>hauteur</code> ni aucune autre fonction récursive.<p class=\"rappel\">Un booléen seul ne suffit pas : pour savoir si un nœud est complet, il faut connaître la hauteur de ses deux sous-arbres. Pliez donc l'arbre vers un couple <code>(Int, Bool)</code> qui porte à la fois la hauteur et la complétude. La base, pour <code>Vide</code>, est <code>(0, True)</code> ; la fonction de combinaison reçoit la valeur du nœud (inutile ici), puis le couple de gauche et celui de droite, et calcule le couple du nœud ; <code>estComplet</code> retourne la seconde composante.</p>",
     types: A, needs: ["arbre", "pliageArbre"],
@@ -1077,29 +1077,29 @@ nbNoeuds t = pliageArbre (\v g d -> 1 + g + d) t 0` },
       ["estComplet (Noeud \"a\" (Noeud \"b\" Vide Vide) (Noeud \"c\" Vide Vide))", "True"],
       ["estComplet Vide", "True"]],
     check: { must: ["pliageArbre"], mustNot: ["hauteur"], noRec: "estComplet", msg: "Utilise pliageArbre, sans hauteur ni récursion." },
-    indice: "<code>fst</code> et <code>snd</code> donnent les deux morceaux d'un couple. Dans la lambda, <code>g</code> est le couple de gauche : <code>fst g</code> sa hauteur, <code>snd g</code> s'il est complet. Le nouveau couple : <code>(1 + max ..., ... &amp;&amp; ... &amp;&amp; ...)</code>. Termine par <code>snd (pliageArbre ...)</code>.",
+    indice: "<code>fst</code> et <code>snd</code> donnent les deux morceaux d'un couple. Dans la lambda, <code>b</code> est le couple de gauche : <code>fst b</code> sa hauteur, <code>snd b</code> s'il est complet. Le nouveau couple : <code>(1 + max ..., ... &amp;&amp; ... &amp;&amp; ...)</code>. Termine par <code>snd (pliageArbre ...)</code>.",
     reponse: R`estComplet :: ArbreBinaire a -> Bool
-estComplet t = snd (pliageArbre (\v g d -> (1 + max (fst g) (fst d), snd g && snd d && fst g == fst d)) t (0, True))` },
+estComplet t = snd (pliageArbre (\a b c -> (1 + max (fst b) (fst c), snd b && snd c && fst b == fst c)) t (0, True))` },
   { id: "a5-5", sig: "somme :: ArbreBinaire Int -> Int",
     enonce: "Les trois fonctions précédentes ignorent la valeur du nœud. Écrivez <code>somme</code>, qui additionne toutes les valeurs d'un arbre d'entiers, par un appel à <code>pliageArbre</code> et sans récursion.",
     types: A, needs: ["pliageArbre"],
     tests: [["somme (Noeud 5 (Noeud 3 Vide Vide) (Noeud 8 (Noeud 7 Vide Vide) Vide))", "23"], ["somme Vide", "0"]],
     check: { must: ["pliageArbre"], noRec: "somme", msg: "Utilise pliageArbre, sans récursion." },
-    indice: "Cette fois, <code>v</code> sert : c'est la valeur du nœud à ajouter aux sommes de gauche et de droite.",
+    indice: "Cette fois, <code>a</code> sert : c'est la valeur du nœud à ajouter aux sommes de gauche et de droite.",
     reponse: R`somme :: ArbreBinaire Int -> Int
-somme t = pliageArbre (\v g d -> v + g + d) t 0` },
+somme t = pliageArbre (\a b c -> a + b + c) t 0` },
   { id: "a5-6", sig: "maximumArbre :: ArbreBinaire Int -> Maybe Int",
     enonce: "Écrivez <code>maximumArbre</code>, qui retourne la plus grande valeur d'un arbre d'entiers, ou <code>Nothing</code> si l'arbre est vide. L'arbre n'est pas supposé être un ABR. Utilisez <code>pliageArbre</code> : la base est <code>Nothing</code>, et la fonction de combinaison compare la valeur du nœud aux maximums, éventuellement absents, de ses deux sous-arbres.",
     types: A, needs: ["pliageArbre"],
     tests: [["maximumArbre (Noeud 5 (Noeud 9 Vide Vide) (Noeud 8 (Noeud 7 Vide Vide) Vide))", "Just 9"], ["maximumArbre Vide", "Nothing"]],
     check: { must: ["pliageArbre"], msg: "Utilise pliageArbre." },
-    indice: "Ici <code>g</code> et <code>d</code> sont des <code>Maybe Int</code>. Écris une petite fonction auxiliaire <code>plusGrand :: Int -> Maybe Int -> Int</code> (deux équations : <code>Nothing</code> et <code>Just m</code>), puis compare <code>v</code> à <code>g</code>, et le résultat à <code>d</code>. N'oublie pas le <code>Just</code> autour du résultat.",
+    indice: "Ici <code>b</code> et <code>c</code> sont des <code>Maybe Int</code>. Écris une petite fonction auxiliaire <code>plusGrand :: Int -> Maybe Int -> Int</code> (deux équations : <code>Nothing</code> et <code>Just m</code>), puis compare <code>a</code> à <code>b</code>, et le résultat à <code>c</code>. N'oublie pas le <code>Just</code> autour du résultat.",
     reponse: R`plusGrand :: Int -> Maybe Int -> Int
-plusGrand v Nothing = v
-plusGrand v (Just m) = max v m
+plusGrand a Nothing = a
+plusGrand a (Just m) = max a m
 
 maximumArbre :: ArbreBinaire Int -> Maybe Int
-maximumArbre t = pliageArbre (\v g d -> Just (plusGrand (plusGrand v g) d)) t Nothing` }
+maximumArbre t = pliageArbre (\a b c -> Just (plusGrand (plusGrand a b) c)) t Nothing` }
   ]},
 { n: 6, titre: "Parcours d'un arbre", arbreEx: true,
   intro: "Un parcours retourne la liste des valeurs d'un arbre. Les parcours en profondeur se distinguent par le moment où ils placent la valeur du nœud par rapport à ses deux sous-arbres.",
@@ -1108,26 +1108,26 @@ maximumArbre t = pliageArbre (\v g d -> Just (plusGrand (plusGrand v g) d)) t No
     enonce: "Écrivez <code>parcoursInfixe</code>, qui range pour chaque nœud le sous-arbre gauche, puis la valeur du nœud, puis le sous-arbre droit.",
     types: A, needs: AX,
     tests: [["parcoursInfixe arbre", '["j","g","c","h","a","d","racine","e","b","i","f"]']],
-    indice: "Pour un nœud : la liste de gauche <code>++</code> <code>[v]</code> <code>++</code> la liste de droite. <code>[v]</code> est une liste d'un seul élément.",
-    reponse: "parcoursInfixe :: ArbreBinaire a -> [a]\nparcoursInfixe Vide = []\nparcoursInfixe (Noeud v g d) = parcoursInfixe g ++ [v] ++ parcoursInfixe d" },
+    indice: "Pour un nœud : la liste de gauche <code>++</code> <code>[a]</code> <code>++</code> la liste de droite. <code>[a]</code> est une liste d'un seul élément.",
+    reponse: "parcoursInfixe :: ArbreBinaire a -> [a]\nparcoursInfixe Vide = []\nparcoursInfixe (Noeud a b c) = parcoursInfixe b ++ [a] ++ parcoursInfixe c" },
   { id: "a6-2", sig: "parcoursPrefixe :: ArbreBinaire a -> [a]",
     enonce: "Écrivez <code>parcoursPrefixe</code> : la valeur du nœud, puis le sous-arbre gauche, puis le sous-arbre droit.",
     types: A, needs: AX,
     tests: [["parcoursPrefixe arbre", '["racine","a","c","g","j","h","d","b","e","f","i"]']],
-    indice: "Même chose que l'infixe, seule la place de <code>[v]</code> change.",
-    reponse: "parcoursPrefixe :: ArbreBinaire a -> [a]\nparcoursPrefixe Vide = []\nparcoursPrefixe (Noeud v g d) = [v] ++ parcoursPrefixe g ++ parcoursPrefixe d" },
+    indice: "Même chose que l'infixe, seule la place de <code>[a]</code> change.",
+    reponse: "parcoursPrefixe :: ArbreBinaire a -> [a]\nparcoursPrefixe Vide = []\nparcoursPrefixe (Noeud a b c) = [a] ++ parcoursPrefixe b ++ parcoursPrefixe c" },
   { id: "a6-3", sig: "parcoursPostfixe :: ArbreBinaire a -> [a]",
     enonce: "Écrivez <code>parcoursPostfixe</code> : le sous-arbre gauche, puis le sous-arbre droit, puis la valeur du nœud.",
     types: A, needs: AX,
     tests: [["parcoursPostfixe arbre", '["j","g","h","c","d","a","e","i","f","b","racine"]']],
-    indice: "Cette fois <code>[v]</code> va à la fin.",
-    reponse: "parcoursPostfixe :: ArbreBinaire a -> [a]\nparcoursPostfixe Vide = []\nparcoursPostfixe (Noeud v g d) = parcoursPostfixe g ++ parcoursPostfixe d ++ [v]" },
+    indice: "Cette fois <code>[a]</code> va à la fin.",
+    reponse: "parcoursPostfixe :: ArbreBinaire a -> [a]\nparcoursPostfixe Vide = []\nparcoursPostfixe (Noeud a b c) = parcoursPostfixe b ++ parcoursPostfixe c ++ [a]" },
   { id: "a6-4", sig: "parcoursLargeur :: ArbreBinaire a -> [a]",
     enonce: "Écrivez <code>parcoursLargeur</code>, qui range les valeurs niveau par niveau en partant de la racine, et de gauche à droite à l'intérieur d'un même niveau. Utilisez la file du PDF (déjà ajoutée dans les tests) :",
     code: "data File a = FileVide | Tete a (File a)\n\n-- ajoute un élément en queue de file ; parcourt toute la file\nenfiler :: a -> File a -> File a\nenfiler x FileVide = Tete x FileVide\nenfiler x (Tete y f) = Tete y (enfiler x f)\n\n-- retire l'élément de tête, et rend aussi la file restante\ndefile :: File a -> Maybe (a, File a)\ndefile FileVide = Nothing\ndefile (Tete x f) = Just (x, f)",
     types: ["ArbreBinaire", "File"], needs: ["arbre", "enfiler", "defile"],
     tests: [["parcoursLargeur arbre", '["racine","a","b","c","d","e","f","g","h","i","j"]']],
-    indice: "La file contient des <strong>arbres</strong> à visiter. Écris une auxiliaire <code>largeurFile :: File (ArbreBinaire a) -> [a]</code> : défile un arbre ; si la file est vide, c'est fini ; si c'est <code>Vide</code>, continue avec le reste ; si c'est <code>Noeud v g d</code>, renvoie <code>v :</code> la suite, après avoir enfilé <code>g</code> puis <code>d</code>. Au départ, la file contient seulement l'arbre entier.",
+    indice: "La file contient des <strong>arbres</strong> à visiter. Écris une auxiliaire <code>largeurFile :: File (ArbreBinaire a) -> [a]</code> : défile un arbre ; si la file est vide, c'est fini ; si c'est <code>Vide</code>, continue avec le reste ; si c'est <code>Noeud a b c</code>, renvoie <code>a :</code> la suite, après avoir enfilé <code>b</code> puis <code>c</code>. Au départ, la file contient seulement l'arbre entier.",
     reponse: R`parcoursLargeur :: ArbreBinaire a -> [a]
 parcoursLargeur t = largeurFile (enfiler t FileVide)
 
@@ -1135,7 +1135,7 @@ largeurFile :: File (ArbreBinaire a) -> [a]
 largeurFile f = case defile f of
   Nothing -> []
   Just (Vide, reste) -> largeurFile reste
-  Just (Noeud v g d, reste) -> v : largeurFile (enfiler d (enfiler g reste))` },
+  Just (Noeud a b c, reste) -> a : largeurFile (enfiler c (enfiler b reste))` },
   { id: "a6-5", sig: "infixe', prefixe', postfixe' :: ArbreBinaire a -> [a]", explique: true,
     enonce: "Réécrivez <code>parcoursInfixe</code>, <code>parcoursPrefixe</code> et <code>parcoursPostfixe</code> en une ligne chacune, par un appel à <code>pliageArbre</code> et sans récursion. Nommez-les <code>infixe'</code>, <code>prefixe'</code> et <code>postfixe'</code>. Peut-on écrire <code>parcoursLargeur</code> de la même façon, en pliant l'arbre directement vers la liste de ses valeurs ? Justifiez en une ou deux phrases (en commentaire <code>--</code>).",
     types: A, needs: ["arbre", "pliageArbre"], init: "infixe' :: ArbreBinaire a -> [a]\n\nprefixe' :: ArbreBinaire a -> [a]\n\npostfixe' :: ArbreBinaire a -> [a]\n",
@@ -1144,15 +1144,15 @@ largeurFile f = case defile f of
       ["prefixe' arbre", '["racine","a","c","g","j","h","d","b","e","f","i"]'],
       ["postfixe' arbre", '["j","g","h","c","d","a","e","i","f","b","racine"]']],
     check: { must: ["pliageArbre"], msg: "Utilise pliageArbre." },
-    indice: "La base est <code>[]</code>. Dans la lambda, <code>g</code> et <code>d</code> sont déjà les listes des sous-arbres : recopie juste la combinaison de chaque parcours récursif.",
+    indice: "La base est <code>[]</code>. Dans la lambda, <code>b</code> et <code>c</code> sont déjà les listes des sous-arbres : recopie juste la combinaison de chaque parcours récursif.",
     reponse: R`infixe' :: ArbreBinaire a -> [a]
-infixe' t = pliageArbre (\v g d -> g ++ [v] ++ d) t []
+infixe' t = pliageArbre (\a b c -> b ++ [a] ++ c) t []
 
 prefixe' :: ArbreBinaire a -> [a]
-prefixe' t = pliageArbre (\v g d -> [v] ++ g ++ d) t []
+prefixe' t = pliageArbre (\a b c -> [a] ++ b ++ c) t []
 
 postfixe' :: ArbreBinaire a -> [a]
-postfixe' t = pliageArbre (\v g d -> g ++ d ++ [v]) t []
+postfixe' t = pliageArbre (\a b c -> b ++ c ++ [a]) t []
 
 -- parcoursLargeur : non. Le pliage reçoit la liste complète de gauche et la
 -- liste complète de droite, déjà aplaties : on ne sait plus à quel niveau
@@ -1160,7 +1160,7 @@ postfixe' t = pliageArbre (\v g d -> g ++ d ++ [v]) t []
 -- sous-arbres. Le parcours en largeur a besoin d'une file.` }
   ]},
 { n: 7, titre: "Insérer dans un arbre binaire de recherche",
-  intro: "Un arbre binaire de recherche (ABR) est un arbre binaire dont chaque nœud de valeur <code>v</code> vérifie : toutes les valeurs de son sous-arbre gauche sont strictement inférieures à <code>v</code>, toutes celles de son sous-arbre droit strictement supérieures. Un ABR ne contient donc jamais deux fois la même valeur.",
+  intro: "Un arbre binaire de recherche (ABR) est un arbre binaire dont chaque nœud de valeur <code>a</code> vérifie : toutes les valeurs de son sous-arbre gauche sont strictement inférieures à <code>a</code>, toutes celles de son sous-arbre droit strictement supérieures. Un ABR ne contient donc jamais deux fois la même valeur.",
   qs: [
   { id: "a7-1", sig: "ajouterValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a",
     enonce: "<code>ajouterValeur t x</code> retourne l'ABR <code>t</code> dans lequel <code>x</code> a été inséré, à la place où l'invariant l'attend. Si <code>x</code> est déjà présent, <code>t</code> est retourné inchangé.",
@@ -1170,7 +1170,7 @@ postfixe' t = pliageArbre (\v g d -> g ++ d ++ [v]) t []
       ["ajouterValeur (Noeud 10 Vide Vide) 5", "Noeud 10 (Noeud 5 Vide Vide) Vide"],
       ["ajouterValeur (Noeud 10 (Noeud 5 Vide Vide) Vide) 2", "Noeud 10 (Noeud 5 (Noeud 2 Vide Vide) Vide) Vide"],
       ["ajouterValeur (Noeud 10 Vide Vide) 10", "Noeud 10 Vide Vide"]],
-    indice: "Dans <code>Vide</code>, on crée une feuille <code>Noeud x Vide Vide</code>. Dans un nœud : si <code>x &lt; v</code>, on reconstruit le nœud avec <code>x</code> ajouté à gauche ; si <code>x &gt; v</code>, à droite ; sinon on rend le nœud tel quel.",
+    indice: "Dans <code>Vide</code>, on crée une feuille <code>Noeud x Vide Vide</code>. Dans un nœud : si <code>x &lt; a</code>, on reconstruit le nœud avec <code>x</code> ajouté à gauche ; si <code>x &gt; a</code>, à droite ; sinon on rend le nœud tel quel.",
     reponse: REF.ajouterValeur },
   { id: "a7-2", sig: "ajouterTout :: Ord a => ArbreBinaire a -> [a] -> ArbreBinaire a",
     enonce: "Écrivez <code>ajouterTout</code>, qui insère dans l'ABR toutes les valeurs de la liste, dans l'ordre de la liste. Appelez <code>ajouterValeur</code> (fournie dans les tests) et écrivez la récursion vous-même.",
@@ -1199,7 +1199,7 @@ postfixe' t = pliageArbre (\v g d -> g ++ d ++ [v]) t []
       ["rechercherValeur (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)) 8", "False"],
       ["rechercherValeur Vide 3", "False"]],
     indice: "Les quatre points de l'énoncé sont exactement tes cas : une équation pour <code>Vide</code>, puis un <code>if ... then ... else if ...</code> pour le nœud.",
-    reponse: "rechercherValeur :: Ord a => ArbreBinaire a -> a -> Bool\nrechercherValeur Vide x = False\nrechercherValeur (Noeud v g d) x = if x == v then True\n                                   else if x < v then rechercherValeur g x\n                                   else rechercherValeur d x" }
+    reponse: "rechercherValeur :: Ord a => ArbreBinaire a -> a -> Bool\nrechercherValeur Vide x = False\nrechercherValeur (Noeud a b c) x = if x == a then True\n                                   else if x < a then rechercherValeur b x\n                                   else rechercherValeur c x" }
   ]},
 { n: 9, titre: "Supprimer une valeur d'un ABR",
   intro: "Supprimer un nœud qui a deux sous-arbres laisse un trou qu'il faut combler sans casser l'invariant. On le comble avec le prédécesseur du nœud, c'est-à-dire la plus grande valeur de son sous-arbre gauche : elle est plus grande que tout ce qui reste à gauche, et plus petite que tout ce qui est à droite. Les trois questions construisent la suppression étape par étape.",
@@ -1210,7 +1210,7 @@ postfixe' t = pliageArbre (\v g d -> g ++ d ++ [v]) t []
     tests: [
       ["extraireMax (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide))", "(15,Noeud 10 (Noeud 5 Vide Vide) Vide)"],
       ["extraireMax (Noeud 10 (Noeud 5 Vide Vide) Vide)", "(10,Noeud 5 Vide Vide)"]],
-    indice: "Premier motif : <code>(Noeud v g Vide)</code>, on renvoie le couple <code>(v, g)</code>. Deuxième : <code>(Noeud v g d)</code>, tu fais <code>case extraireMax d of (m, d2) -> ...</code> et tu reconstruis le nœud avec <code>d2</code> à droite.",
+    indice: "Premier motif : <code>(Noeud a b Vide)</code>, on renvoie le couple <code>(a, b)</code>. Deuxième : <code>(Noeud a b c)</code>, tu fais <code>case extraireMax c of (m, c2) -> ...</code> et tu reconstruis le nœud avec <code>c2</code> à droite.",
     reponse: REF.extraireMax },
   { id: "a9-2", sig: "supprimerRacine :: ArbreBinaire a -> ArbreBinaire a",
     enonce: "Écrivez <code>supprimerRacine</code>, qui retire la valeur située à la racine et retourne un ABR. Quatre cas :<ul><li>l'arbre est vide : il reste vide ;</li><li>le sous-arbre gauche est vide : le résultat est le sous-arbre droit ;</li><li>le sous-arbre droit est vide : le résultat est le sous-arbre gauche ;</li><li>les deux sous-arbres sont non vides : extrayez le maximum <code>m</code> du sous-arbre gauche avec <code>extraireMax</code> (fournie dans les tests), et placez <code>m</code> à la racine, au-dessus de ce qui reste du sous-arbre gauche et du sous-arbre droit inchangé.</li></ul>",
@@ -1219,17 +1219,17 @@ postfixe' t = pliageArbre (\v g d -> g ++ d ++ [v]) t []
       ["supprimerRacine (Noeud 7 Vide Vide)", "Vide"],
       ["supprimerRacine (Noeud 10 Vide (Noeud 15 Vide Vide))", "Noeud 15 Vide Vide"],
       ["supprimerRacine (Noeud 10 (Noeud 5 Vide (Noeud 8 Vide Vide)) (Noeud 15 Vide Vide))", "Noeud 8 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)"]],
-    indice: "Quatre équations, dans l'ordre de l'énoncé. Les motifs peuvent contenir <code>Vide</code> directement : <code>(Noeud v Vide d)</code>. L'ordre compte : Haskell essaie les équations de haut en bas.",
+    indice: "Quatre équations, dans l'ordre de l'énoncé. Les motifs peuvent contenir <code>Vide</code> directement : <code>(Noeud a Vide c)</code>. L'ordre compte : Haskell essaie les équations de haut en bas.",
     reponse: REF.supprimerRacine },
   { id: "a9-3", sig: "supprimerValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a",
-    enonce: "<code>supprimerValeur t x</code> retourne l'ABR <code>t</code> privé de <code>x</code>, ou <code>t</code> inchangé si <code>x</code> n'y figure pas. En un nœud de valeur <code>v</code> :<ul><li>si <code>x &lt; v</code>, supprimez <code>x</code> dans le sous-arbre gauche ;</li><li>si <code>x &gt; v</code>, supprimez <code>x</code> dans le sous-arbre droit ;</li><li>si <code>x == v</code>, c'est ce nœud qu'il faut retirer : appliquez-lui <code>supprimerRacine</code> (fournie).</li></ul>",
+    enonce: "<code>supprimerValeur t x</code> retourne l'ABR <code>t</code> privé de <code>x</code>, ou <code>t</code> inchangé si <code>x</code> n'y figure pas. En un nœud de valeur <code>a</code> :<ul><li>si <code>x &lt; a</code>, supprimez <code>x</code> dans le sous-arbre gauche ;</li><li>si <code>x &gt; a</code>, supprimez <code>x</code> dans le sous-arbre droit ;</li><li>si <code>x == a</code>, c'est ce nœud qu'il faut retirer : appliquez-lui <code>supprimerRacine</code> (fournie).</li></ul>",
     types: A, needs: ["extraireMax", "supprimerRacine"],
     tests: [
       ["supprimerValeur Vide 42", "Vide"],
       ["supprimerValeur (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)) 5", "Noeud 10 Vide (Noeud 15 Vide Vide)"],
       ["supprimerValeur (Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)) 7", "Noeud 10 (Noeud 5 Vide Vide) (Noeud 15 Vide Vide)"]],
-    indice: "Même squelette que <code>ajouterValeur</code> : on reconstruit le nœud en descendant d'un seul côté. Le cas « trouvé » appelle <code>supprimerRacine (Noeud v g d)</code>.",
-    reponse: "supprimerValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a\nsupprimerValeur Vide x = Vide\nsupprimerValeur (Noeud v g d) x = if x < v then Noeud v (supprimerValeur g x) d\n                                  else if x > v then Noeud v g (supprimerValeur d x)\n                                  else supprimerRacine (Noeud v g d)" }
+    indice: "Même squelette que <code>ajouterValeur</code> : on reconstruit le nœud en descendant d'un seul côté. Le cas « trouvé » appelle <code>supprimerRacine (Noeud a b c)</code>.",
+    reponse: "supprimerValeur :: Ord a => ArbreBinaire a -> a -> ArbreBinaire a\nsupprimerValeur Vide x = Vide\nsupprimerValeur (Noeud a b c) x = if x < a then Noeud a (supprimerValeur b x) c\n                                  else if x > a then Noeud a b (supprimerValeur c x)\n                                  else supprimerRacine (Noeud a b c)" }
   ]},
 { n: 10, titre: "Expressions arithmétiques", exprEx: true,
   intro: "Une expression arithmétique est un arbre : les feuilles portent des nombres, les nœuds des opérateurs binaires. L'expression (3×2+(7−3))/5 se représente avec les types ci-dessous (déjà déclarés dans les tests). Il n'y a pas d'expression vide, donc pas de constructeur <code>Vide</code>. Cet exercice est testé à part : le constructeur <code>Noeud</code> est déjà pris par <code>ArbreBinaire</code>, et deux types ne peuvent pas partager un nom de constructeur dans le même fichier.",
@@ -1241,16 +1241,16 @@ postfixe' t = pliageArbre (\v g d -> g ++ d ++ [v]) t []
     tests: [
       ["afficherExp (Noeud DIV (Noeud PLUS (Noeud MULT (Feuille 3) (Feuille 2)) (Noeud MOINS (Feuille 7) (Feuille 3))) (Feuille 5))", "\"(((3.0*2.0)+(7.0-3.0))/5.0)\"", "afficherExp (l'expression du dessin)"],
       ["afficherExp (Feuille 3)", "\"3.0\""]],
-    indice: "<code>afficherOp</code> : une équation par opérateur. <code>afficherExp</code> : pour une <code>Feuille x</code>, <code>show x</code> ; pour un <code>Noeud op g d</code>, colle avec <code>++</code> : <code>\"(\"</code>, l'affichage de <code>g</code>, l'opérateur, l'affichage de <code>d</code>, <code>\")\"</code>.",
-    reponse: "afficherOp :: Op -> String\nafficherOp MULT = \"*\"\nafficherOp DIV = \"/\"\nafficherOp PLUS = \"+\"\nafficherOp MOINS = \"-\"\n\nafficherExp :: Expression -> String\nafficherExp (Feuille x) = show x\nafficherExp (Noeud op g d) = \"(\" ++ afficherExp g ++ afficherOp op ++ afficherExp d ++ \")\"" },
+    indice: "<code>afficherOp</code> : une équation par opérateur. <code>afficherExp</code> : pour une <code>Feuille x</code>, <code>show x</code> ; pour un <code>Noeud a b c</code>, colle avec <code>++</code> : <code>\"(\"</code>, l'affichage de <code>b</code>, l'opérateur, l'affichage de <code>c</code>, <code>\")\"</code>.",
+    reponse: "afficherOp :: Op -> String\nafficherOp MULT = \"*\"\nafficherOp DIV = \"/\"\nafficherOp PLUS = \"+\"\nafficherOp MOINS = \"-\"\n\nafficherExp :: Expression -> String\nafficherExp (Feuille x) = show x\nafficherExp (Noeud a b c) = \"(\" ++ afficherExp b ++ afficherOp a ++ afficherExp c ++ \")\"" },
   { id: "a10-2", sig: "evalExp :: Expression -> Float",
     enonce: "Écrivez <code>evalExp</code>, qui calcule la valeur de l'expression. Une fonction auxiliaire <code>evalOp :: Op -> Float -> Float -> Float</code> vous simplifiera la tâche.",
     types: ["Op", "Expression"], needs: [],
     tests: [
       ["evalExp (Noeud DIV (Noeud PLUS (Noeud MULT (Feuille 3) (Feuille 2)) (Noeud MOINS (Feuille 7) (Feuille 3))) (Feuille 5))", "2.0", "evalExp (l'expression du dessin)"],
       ["evalExp (Feuille 3)", "3.0"]],
-    indice: "<code>evalOp MULT x y = x * y</code>, et ainsi de suite. <code>evalExp</code> : une feuille vaut son nombre ; un nœud applique <code>evalOp op</code> aux valeurs de ses deux sous-expressions.",
-    reponse: "evalOp :: Op -> Float -> Float -> Float\nevalOp MULT x y = x * y\nevalOp DIV x y = x / y\nevalOp PLUS x y = x + y\nevalOp MOINS x y = x - y\n\nevalExp :: Expression -> Float\nevalExp (Feuille x) = x\nevalExp (Noeud op g d) = evalOp op (evalExp g) (evalExp d)" }
+    indice: "<code>evalOp MULT x y = x * y</code>, et ainsi de suite. <code>evalExp</code> : une feuille vaut son nombre ; un nœud applique <code>evalOp a</code> aux valeurs de ses deux sous-expressions.",
+    reponse: "evalOp :: Op -> Float -> Float -> Float\nevalOp MULT x y = x * y\nevalOp DIV x y = x / y\nevalOp PLUS x y = x + y\nevalOp MOINS x y = x - y\n\nevalExp :: Expression -> Float\nevalExp (Feuille x) = x\nevalExp (Noeud a b c) = evalOp a (evalExp b) (evalExp c)" }
   ]}
 ];
 
