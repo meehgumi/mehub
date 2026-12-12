@@ -1107,11 +1107,11 @@ maximumArbre t = pliageArbre (\v g d -> max (Just v) (max g d)) t Nothing` }
     indice: "Cette fois <code>[v]</code> va à la fin.",
     reponse: "parcoursPostfixe :: ArbreBinaire a -> [a]\nparcoursPostfixe Vide = []\nparcoursPostfixe (Noeud v g d) = parcoursPostfixe g ++ parcoursPostfixe d ++ [v]" },
   { id: "a6-4", sig: "parcoursLargeur :: ArbreBinaire a -> [a]",
-    enonce: "Écrivez <code>parcoursLargeur</code>, qui range les valeurs niveau par niveau en partant de la racine, et de gauche à droite à l'intérieur d'un même niveau. Utilisez la file du PDF (déjà ajoutée dans les tests) :",
+    enonce: "Écrivez <code>parcoursLargeur</code>, qui range les valeurs niveau par niveau en partant de la racine, et de gauche à droite à l'intérieur d'un même niveau. <code>parcoursLargeur</code> reçoit un arbre, mais le parcours avance en vidant une file d'arbres : écrivez aussi une fonction auxiliaire <code>largeurFile :: File (ArbreBinaire a) -> [a]</code>, qui fait la récursion sur cette file, et faites appeler <code>largeurFile</code> par <code>parcoursLargeur</code>. Utilisez la file du PDF (déjà ajoutée dans les tests) :",
     code: "data File a = FileVide | Tete a (File a)\n\n-- ajoute un élément en queue de file ; parcourt toute la file\nenfiler :: a -> File a -> File a\nenfiler x FileVide = Tete x FileVide\nenfiler x (Tete y f) = Tete y (enfiler x f)\n\n-- retire l'élément de tête, et rend aussi la file restante\ndefile :: File a -> Maybe (a, File a)\ndefile FileVide = Nothing\ndefile (Tete x f) = Just (x, f)",
     types: ["ArbreBinaire", "File"], needs: ["arbre", "enfiler", "defile"],
     tests: [["parcoursLargeur arbre", '["racine","a","b","c","d","e","f","g","h","i","j"]']],
-    indice: "La file contient des <strong>arbres</strong> à visiter. Écris une auxiliaire <code>largeurFile :: File (ArbreBinaire a) -> [a]</code> : défile un arbre ; si la file est vide, c'est fini ; si c'est <code>Vide</code>, continue avec le reste ; si c'est <code>Noeud v g d</code>, renvoie <code>v :</code> la suite, après avoir enfilé <code>g</code> puis <code>d</code>. Au départ, la file contient seulement l'arbre entier.",
+    indice: "La file contient des <strong>arbres</strong> à visiter. Dans <code>largeurFile</code> : défile un arbre ; si la file est vide, c'est fini ; si c'est <code>Vide</code>, continue avec le reste ; si c'est <code>Noeud v g d</code>, renvoie <code>v :</code> la suite, après avoir enfilé <code>g</code> puis <code>d</code>. Au départ, la file contient seulement l'arbre entier.",
     reponse: R`parcoursLargeur :: ArbreBinaire a -> [a]
 parcoursLargeur t = largeurFile (enfiler t FileVide)
 
