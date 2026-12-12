@@ -1081,13 +1081,9 @@ somme t = pliageArbre (\v g d -> v + g + d) t 0` },
     types: A, needs: ["pliageArbre"],
     tests: [["maximumArbre (Noeud 5 (Noeud 9 Vide Vide) (Noeud 8 (Noeud 7 Vide Vide) Vide))", "Just 9"], ["maximumArbre Vide", "Nothing"]],
     check: { must: ["pliageArbre"], msg: "Utilise pliageArbre." },
-    indice: "Ici <code>g</code> et <code>d</code> sont des <code>Maybe Int</code>. Écris une petite fonction auxiliaire <code>plusGrand :: Int -> Maybe Int -> Int</code> (deux équations : <code>Nothing</code> et <code>Just m</code>), puis compare <code>v</code> à <code>g</code>, et le résultat à <code>d</code>. N'oublie pas le <code>Just</code> autour du résultat.",
-    reponse: R`plusGrand :: Int -> Maybe Int -> Int
-plusGrand v Nothing = v
-plusGrand v (Just m) = max v m
-
-maximumArbre :: ArbreBinaire Int -> Maybe Int
-maximumArbre t = pliageArbre (\v g d -> Just (plusGrand (plusGrand v g) d)) t Nothing` }
+    indice: "Ici <code>g</code> et <code>d</code> sont des <code>Maybe Int</code>. Bonne nouvelle : <code>max</code> marche aussi sur les <code>Maybe</code>, et <code>Nothing</code> est plus petit que n'importe quel <code>Just n</code>. Mets donc <code>v</code> dans un <code>Just</code> et prends le <code>max</code> des trois.",
+    reponse: R`maximumArbre :: ArbreBinaire Int -> Maybe Int
+maximumArbre t = pliageArbre (\v g d -> max (Just v) (max g d)) t Nothing` }
   ]},
 { n: 3, titre: "Parcours d'un arbre", arbreEx: true,
   intro: "Un parcours retourne la liste des valeurs d'un arbre. Les parcours en profondeur se distinguent par le moment où ils placent la valeur du nœud par rapport à ses deux sous-arbres.",
